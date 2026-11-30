@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import Link from 'next/link';
 import RowActions from '@/components/ui/RowActions';
-import Pagination, { usePaged } from '@/components/registry/Pagination';
+import DocCardList from '@/components/registry/DocCardList';
 import { DetailModal, DvCard } from '@/components/registry/RegistryModal';
 import { useToast } from '@/components/Toast';
 import { getCollectionDetail } from '../payments/actions';
@@ -24,19 +24,11 @@ const statusBadge: Record<string, string> = {
 
 export default function OutstandingTable({ initialRows }: { initialRows: OutstandingRow[] }) {
   const toast = useToast();
-  const [search, setSearch] = useState('');
   const [detail, setDetail] = useState<Detail | null>(null);
   const [loading, setLoading] = useState(false);
   const openRef = useRef(false);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return initialRows;
-    return initialRows.filter((r) => [r.doc_no, r.client_name].some((v) => (v || '').toLowerCase().includes(q)));
-  }, [initialRows, search]);
-  const paged = usePaged(filtered, search);
-  const totalOwing = filtered.reduce((s, r) => s + r.remaining, 0);
-  const totalPaid = filtered.reduce((s, r) => s + r.paid, 0);
+  const ageOf = (r: OutstandingRow) => Math.floor((Date.now() - new Date(r.inv_date).getTime()) / 86400000);
 
   async function openDetail(id: string) {
     openRef.current = true;
@@ -54,73 +46,39 @@ export default function OutstandingTable({ initialRows }: { initialRows: Outstan
   }
 
   return (
-    <div className="list-page">
-      <div className="card-header">
-        <h3><i className="fi fi-rr-triangle-warning" style={{ fontSize: 16, color: '#2563eb' }} /> Outstanding</h3>
-        <div className="flex-wrap"><div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari invoice atau client..." value={search} onChange={(e) => setSearch(e.target.value)} /></div></div>
-      </div>
-      <div className="mb-4 flex flex-wrap gap-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-semibold text-slate-400">Total Piutang (Belum Dibayar)</div>
-          <div className="mt-1 text-lg font-bold text-red-600">{rp(totalOwing)}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-semibold text-slate-400">Sudah Dibayar</div>
-          <div className="mt-1 text-lg font-bold text-emerald-600">{rp(totalPaid)}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-semibold text-slate-400">Jumlah Invoice</div>
-          <div className="mt-1 text-lg font-bold text-slate-800">{filtered.length}</div>
-        </div>
-      </div>
-
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[760px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3 font-semibold">Kode</th>
-              <th className="px-4 py-3 font-semibold">Client</th>
-              <th className="px-4 py-3 font-semibold">Tanggal Invoice</th>
-              <th className="px-4 py-3 font-semibold">Umur</th>
-              <th className="px-4 py-3 font-semibold">Grand Total</th>
-              <th className="px-4 py-3 font-semibold">Sudah Dibayar</th>
-              <th className="px-4 py-3 font-semibold">Belum Dibayar</th>
-              <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paged.pageItems.length === 0 && (
-              <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">Tidak terdapat piutang berjalan.</td></tr>
-            )}
-            {paged.pageItems.map((r) => {
-              const age = Math.floor((Date.now() - new Date(r.inv_date).getTime()) / 86400000);
-              return (
-                <tr key={r.id} onClick={(e) => { if ((e.target as HTMLElement).closest('a,button,input,select')) return; openDetail(r.id); }} className="clickable-row border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.doc_no || '-'}</td>
-                  <td className="px-4 py-3 font-medium text-slate-800">{r.client_name}</td>
-                  <td className="px-4 py-3 text-slate-600">{fmt(r.inv_date)}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${age > 60 ? 'bg-red-100 text-red-700' : age > 30 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>{age} hari</span>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{rp(r.grand_total)}</td>
-                  <td className="px-4 py-3 text-emerald-700">{rp(r.paid)}</td>
-                  <td className="px-4 py-3 font-semibold text-red-600">{rp(r.remaining)}</td>
-                  <td className="px-4 py-3">
-                    <RowActions actions={[
-                      { label: 'Detail', icon: 'fi fi-rr-eye', onClick: () => openDetail(r.id) },
-                      { label: 'Payment', icon: 'fi fi-rr-money-bill-wave', href: `/dashboard/payments/new?invoice=${r.id}` },
-                    ]} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-3">
-        <Pagination total={paged.total} page={paged.page} totalPages={paged.totalPages} rowsPerPage={paged.rowsPerPage} onPage={paged.setPage} onRows={paged.setRowsPerPage} />
-      </div>
+    <>
+      <DocCardList<OutstandingRow>
+        title="Outstanding"
+        icon="fi fi-rr-triangle-warning"
+        rows={initialRows}
+        rowKey={(r) => r.id}
+        searchText={(r) => [r.doc_no, r.client_name].map((v) => v || '').join(' ')}
+        searchPlaceholder="Cari invoice atau client..."
+        emptyText="Tidak terdapat piutang berjalan."
+        onRowClick={(r) => openDetail(r.id)}
+        beforeList={(filtered) => (
+          <div className="mb-3 flex flex-wrap gap-3" style={{ padding: '0 4px' }}>
+            <div className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-xs font-semibold text-slate-400">Total Piutang (Belum Dibayar)</div><div className="mt-1 text-lg font-bold text-red-600">{rp(filtered.reduce((s, r) => s + r.remaining, 0))}</div></div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-xs font-semibold text-slate-400">Sudah Dibayar</div><div className="mt-1 text-lg font-bold text-emerald-600">{rp(filtered.reduce((s, r) => s + r.paid, 0))}</div></div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-xs font-semibold text-slate-400">Jumlah Invoice</div><div className="mt-1 text-lg font-bold text-slate-800">{filtered.length}</div></div>
+          </div>
+        )}
+        idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}
+        mainCol={{ key: 'client_name', label: 'Client', get: (r) => r.client_name }}
+        cols={[
+          { key: 'inv_date', label: 'Tanggal Invoice', get: (r) => r.inv_date, render: (r) => fmt(r.inv_date) },
+          { key: 'age', label: 'Umur', get: (r) => ageOf(r), render: (r) => { const age = ageOf(r); return <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${age > 60 ? 'bg-red-100 text-red-700' : age > 30 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>{age} hari</span>; } },
+          { key: 'grand_total', label: 'Grand Total', get: (r) => r.grand_total, render: (r) => rp(r.grand_total) },
+          { key: 'paid', label: 'Sudah Dibayar', get: (r) => r.paid, render: (r) => <span className="text-emerald-700">{rp(r.paid)}</span> },
+          { key: 'remaining', label: 'Belum Dibayar', get: (r) => r.remaining, render: (r) => <span className="font-semibold text-red-600">{rp(r.remaining)}</span> },
+        ]}
+        actions={(r) => (
+          <RowActions actions={[
+            { label: 'Detail', icon: 'fi fi-rr-eye', onClick: () => openDetail(r.id) },
+            { label: 'Payment', icon: 'fi fi-rr-money-bill-wave', href: `/dashboard/payments/new?invoice=${r.id}` },
+          ]} />
+        )}
+      />
       {loading && !detail && (
         <DetailModal title="Detail Outstanding" onClose={() => { openRef.current = false; setLoading(false); }}>
           <div className="dv2-loading"><div className="spinner" />Memuat detail...</div>
@@ -187,6 +145,6 @@ export default function OutstandingTable({ initialRows }: { initialRows: Outstan
           </div>
         </DetailModal>
       )}
-    </div>
+    </>
   );
 }

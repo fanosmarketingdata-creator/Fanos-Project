@@ -1517,3 +1517,14 @@ html.dark .dp-foot { border-color: var(--d-line); }
    "naik" sebesar padding itu saat mulai di-scroll (posisi awal ≠ posisi menempel). */
 .product-grid-wrap:has(> .sort-header) { padding-top: 0; }
 .sort-header { margin-top: 0; }
+
+/* ---- Daftar dokumen Sales & Purchase (model sama seperti Client Master) ---- */
+.doc-list .sort-meta, .doc-list .client-card-meta { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+.doc-list .sort-id, .doc-list .client-card-id { flex: 0 0 150px; }
+.doc-list .client-card-actions { flex: 0 0 40px; }
+.doc-list .sort-spacer-act { flex: 0 0 40px; }
+.doc-list .client-card-meta .item .val { overflow: visible; }
+@media (max-width: 900px) {
+  .doc-list .client-card-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc-list .client-card-id { flex: 0 0 auto; }
+}

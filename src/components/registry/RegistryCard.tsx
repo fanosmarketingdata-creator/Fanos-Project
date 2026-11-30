@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 // Kerangka halaman registry seperti di index.html:
 // card-header (judul + search + info + tombol New) lalu isi, lalu pagination.
 export default function RegistryCard({
@@ -11,6 +13,8 @@ export default function RegistryCard({
   addLabel,
   addIcon,
   onAdd,
+  addHref,
+  searchPlaceholder,
   filters,
   extra,
   children,
@@ -24,6 +28,8 @@ export default function RegistryCard({
   addLabel?: string;
   addIcon?: string;
   onAdd?: () => void;
+  addHref?: string;
+  searchPlaceholder?: string;
   filters?: React.ReactNode;
   extra?: React.ReactNode;
   children: React.ReactNode;
@@ -41,15 +47,19 @@ export default function RegistryCard({
             <span className="search-icon">
               <i className="fa-solid fa-search" />
             </span>
-            <input type="text" placeholder="Cari..." value={search} onChange={(e) => onSearch(e.target.value)} />
+            <input type="text" placeholder={searchPlaceholder || 'Cari...'} value={search} onChange={(e) => onSearch(e.target.value)} />
           </div>
           {info && <span className="search-info">{info}</span>}
           {extra}
-          {onAdd && (
+          {addHref ? (
+            <Link href={addHref} className="btn btn-primary">
+              <i className={addIcon || 'fi fi-rr-plus'} /> {addLabel}
+            </Link>
+          ) : onAdd ? (
             <button type="button" className="btn btn-primary" onClick={onAdd}>
               <i className={addIcon} /> {addLabel}
             </button>
-          )}
+          ) : null}
         </div>
       </div>
       <div className="reg-body">{children}</div>

@@ -1,11 +1,10 @@
 'use client';
+import DocCardList from '@/components/registry/DocCardList';
 import { todayLocal } from '@/lib/dates';
 
-import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RowActions from '@/components/ui/RowActions';
-import Pagination, { usePaged } from '@/components/registry/Pagination';
 import { DeleteModal } from '@/components/registry/RegistryModal';
 import StatusBadge from '@/components/registry/StatusBadge';
 import { useToast } from '@/components/Toast';
@@ -18,15 +17,9 @@ const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString('id-ID', {
 export default function InvoiceTable({ rows }: { rows: PIRow[] }) {
   const router = useRouter();
   const toast = useToast();
-  const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [target, setTarget] = useState<PIRow | null>(null);
   const [busy, setBusy] = useState(false);
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return rows.filter((r) => (!status || r.status === status) && (!q || [r.doc_no, r.vendor, r.po_no, r.vendor_invoice_no].some((v) => (v || '').toLowerCase().includes(q))));
-  }, [rows, search, status]);
-  const paged = usePaged(filtered, search + status);
   const totalDebt = rows.reduce((s, r) => s + r.remaining, 0);
   const today = todayLocal();
 
@@ -47,62 +40,52 @@ export default function InvoiceTable({ rows }: { rows: PIRow[] }) {
   }
 
   return (
-    <div className="list-page">
-      <div className="card-header">
-        <h3><i className="fi fi-rr-file-invoice-dollar" style={{ fontSize: 16, color: '#2563eb' }} /> Purchase Invoice</h3>
-        <div className="flex-wrap">
-        <>
-          <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari invoice, vendor, PO..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+    <>
+      <DocCardList<PIRow>
+        title="Purchase Invoice"
+        icon="fi fi-rr-file-invoice-dollar"
+        rows={rows.filter((r) => !status || r.status === status)}
+        rowKey={(r) => r.id}
+        searchText={(r) => [r.doc_no, r.vendor, r.po_no, r.vendor_invoice_no].map((v) => v || '').join(' ')}
+        searchPlaceholder="Cari invoice, vendor, PO..."
+        addLabel="New Purchase Invoice"
+        addHref="/dashboard/purchase-invoice/new"
+        emptyText="Belum terdapat data purchase invoice"
+        href={(r) => `/dashboard/purchase-invoice/${r.id}/view`}
+        filters={
           <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none">
             <option value="">Semua Status</option><option value="UNPAID">UNPAID</option><option value="PARTIAL">PARTIAL</option><option value="PAID">PAID</option>
           </select>
-        </>
-        <Link href="/dashboard/purchase-invoice/new" className="btn btn-primary"><i className="fi fi-rr-plus" /> New Purchase Invoice</Link>
-      </div>
-      </div>
-      <div className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"><span className="text-slate-500">Total Utang ke Vendor (Outstanding): </span><b className="text-red-600">{rp(totalDebt)}</b></div>
-      
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[960px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3 font-semibold">Kode</th><th className="px-4 py-3 font-semibold">Vendor</th><th className="px-4 py-3 font-semibold">PO</th>
-              <th className="px-4 py-3 font-semibold">Tanggal</th><th className="px-4 py-3 font-semibold">Jatuh Tempo</th>
-              <th className="px-4 py-3 text-right font-semibold">Total</th><th className="px-4 py-3 text-right font-semibold">Sudah Dibayar</th><th className="px-4 py-3 text-right font-semibold">Sisa</th>
-              <th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paged.pageItems.length === 0 && <tr><td colSpan={10} className="px-4 py-10 text-center text-slate-400">Belum terdapat data purchase invoice</td></tr>}
-            {paged.pageItems.map((r) => {
+        }
+        beforeList={
+          <div className="mb-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" style={{ margin: '0 4px 12px' }}><span className="text-slate-500">Total Utang ke Vendor (Outstanding): </span><b className="text-red-600">{rp(totalDebt)}</b></div>
+        }
+        idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}
+        mainCol={{ key: 'vendor', label: 'Vendor', get: (r) => r.vendor }}
+        cols={[
+          { key: 'po_no', label: 'PO', get: (r) => r.po_no },
+          { key: 'inv_date', label: 'Tanggal', get: (r) => r.inv_date, render: (r) => fmt(r.inv_date) },
+          {
+            key: 'due_date', label: 'Jatuh Tempo', get: (r) => r.due_date,
+            render: (r) => {
               const overdue = r.status !== 'PAID' && r.due_date && r.due_date < today;
-              return (
-                <tr key={r.id} onClick={(e) => { if ((e.target as HTMLElement).closest('a,button,input,select')) return; router.push(`/dashboard/purchase-invoice/${r.id}/view`); }} className="clickable-row border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.doc_no || '-'}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.vendor}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.po_no}</td>
-                  <td className="px-4 py-3 text-slate-600">{fmt(r.inv_date)}</td>
-                  <td className={`px-4 py-3 ${overdue ? 'font-semibold text-red-600' : 'text-slate-600'}`}>{fmt(r.due_date)}</td>
-                  <td className="px-4 py-3 text-right text-slate-600">{rp(r.grand_total)}</td>
-                  <td className="px-4 py-3 text-right text-slate-600">{rp(r.total_paid)}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-slate-800">{rp(r.remaining)}</td>
-                  <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
-                  <td className="px-4 py-3">
-                    <RowActions actions={[
-                      { label: 'Detail', icon: 'fi fi-rr-eye', href: `/dashboard/purchase-invoice/${r.id}/view` },
-                      { label: 'Bayar', icon: 'fi fi-rr-wallet', href: `/dashboard/purchase-payment/new?invoice=${r.id}`, hidden: r.status === 'PAID' },
-                      { label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setTarget(r) },
-                    ]} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-3"><Pagination total={paged.total} page={paged.page} totalPages={paged.totalPages} rowsPerPage={paged.rowsPerPage} onPage={paged.setPage} onRows={paged.setRowsPerPage} /></div>
+              return <span className={overdue ? 'font-semibold text-red-600' : ''}>{fmt(r.due_date)}</span>;
+            },
+          },
+          { key: 'grand_total', label: 'Total', get: (r) => r.grand_total, render: (r) => rp(r.grand_total) },
+          { key: 'total_paid', label: 'Sudah Dibayar', get: (r) => r.total_paid, render: (r) => rp(r.total_paid) },
+          { key: 'remaining', label: 'Sisa', get: (r) => r.remaining, render: (r) => <b>{rp(r.remaining)}</b> },
+          { key: 'status', label: 'Status', get: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
+        ]}
+        actions={(r) => (
+          <RowActions actions={[
+            { label: 'Detail', icon: 'fi fi-rr-eye', href: `/dashboard/purchase-invoice/${r.id}/view` },
+            { label: 'Bayar', icon: 'fi fi-rr-wallet', href: `/dashboard/purchase-payment/new?invoice=${r.id}`, hidden: r.status === 'PAID' },
+            { label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setTarget(r) },
+          ]} />
+        )}
+      />
       {target && <DeleteModal title="Konfirmasi Hapus" itemName={target.doc_no || 'Purchase Invoice'} busy={busy} onConfirm={handleDelete} onClose={() => setTarget(null)} />}
-    </div>
+    </>
   );
 }

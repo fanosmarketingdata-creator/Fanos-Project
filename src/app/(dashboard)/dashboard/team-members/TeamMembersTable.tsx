@@ -1,7 +1,9 @@
 'use client';
 
 import PhoneInput from '@/components/PhoneInput';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import DocCardList from '@/components/registry/DocCardList';
+import RowActions from '@/components/ui/RowActions';
 import Modal from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { saveTeamMember, deleteTeamMember, type TeamMemberInput } from './actions';
@@ -20,18 +22,11 @@ const emptyForm: TeamMemberInput = { name: '', role_title: '', email: '', phone:
 
 export default function TeamMembersTable({ initialRows }: { initialRows: TeamMemberRow[] }) {
   const toast = useToast();
-  const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<TeamMemberInput>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TeamMemberRow | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return initialRows;
-    return initialRows.filter((r) => r.name.toLowerCase().includes(q) || (r.role_title || '').toLowerCase().includes(q));
-  }, [initialRows, search]);
 
   function openAdd() {
     setForm(emptyForm);
@@ -69,89 +64,34 @@ export default function TeamMembersTable({ initialRows }: { initialRows: TeamMem
   }
 
   return (
-    <div className="list-page">
-      <div className="card-header">
-        <h3><i className="fi fi-rr-users-alt" style={{ fontSize: 16, color: '#2563eb' }} /> Master Team Member</h3>
-        <div className="flex-wrap">
-        <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari nama / jabatan..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-        <button
-          onClick={openAdd}
-          className="btn btn-primary"
-        >
-          <i className="fi fi-rr-plus" /> Tambah Team Member
-        </button>
-      </div>
-      </div>
-      
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3 font-semibold">Nama</th>
-              <th className="px-4 py-3 font-semibold">Jabatan</th>
-              <th className="px-4 py-3 font-semibold">Kontak</th>
-              <th className="px-4 py-3 font-semibold">Akun Login</th>
-              <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
-                  Belum terdapat data team member
-                </td>
-              </tr>
-            )}
-            {filtered.map((r) => (
-              <tr key={r.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-sm font-bold text-brand-600">
-                      {r.photo_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={r.photo_url} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        r.name.charAt(0).toUpperCase()
-                      )}
-                    </div>
-                    <span className="font-medium text-slate-800">{r.name}</span>
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-slate-600">{r.role_title || '-'}</td>
-                <td className="px-4 py-3 text-slate-600">{r.phone || r.email || '-'}</td>
-                <td className="px-4 py-3">
-                  {r.has_account ? (
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-700">
-                      Punya akun
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-500">
-                      Belum
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-end gap-1.5">
-                    <button
-                      onClick={() => openEdit(r)}
-                      className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => setDeleteTarget(r)}
-                      className="rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <>
+      <DocCardList<TeamMemberRow>
+        title="Master Team Member"
+        icon="fi fi-rr-users-alt"
+        rows={initialRows}
+        rowKey={(r) => r.id}
+        searchText={(r) => `${r.name} ${r.role_title || ''} ${r.email || ''} ${r.phone || ''}`}
+        searchPlaceholder="Cari nama / jabatan..."
+        addLabel="Tambah Team Member"
+        onAdd={openAdd}
+        emptyText="Belum terdapat data team member"
+        onRowClick={openEdit}
+        idCol={{ key: 'role_title', label: 'Jabatan', get: (r) => r.role_title }}
+        mainCol={{ key: 'name', label: 'Nama', get: (r) => r.name }}
+        cols={[
+          { key: 'phone', label: 'Telepon', get: (r) => r.phone },
+          { key: 'email', label: 'Email', get: (r) => r.email },
+          { key: 'has_account', label: 'Akun Login', get: (r) => (r.has_account ? 'Punya akun' : 'Belum'), render: (r) => r.has_account
+            ? <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-700">Punya akun</span>
+            : <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-500">Belum</span> },
+        ]}
+        actions={(r) => (
+          <RowActions actions={[
+            { label: 'Edit', icon: 'fi fi-rr-pencil', onClick: () => openEdit(r) },
+            { label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setDeleteTarget(r) },
+          ]} />
+        )}
+      />
 
       {modalOpen && (
         <Modal
@@ -208,7 +148,7 @@ export default function TeamMembersTable({ initialRows }: { initialRows: TeamMem
           </p>
         </Modal>
       )}
-    </div>
+    </>
   );
 }
 

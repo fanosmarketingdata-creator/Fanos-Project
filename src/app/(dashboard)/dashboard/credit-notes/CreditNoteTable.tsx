@@ -1,11 +1,11 @@
 'use client';
+import DocCardList from '@/components/registry/DocCardList';
 import { todayLocal } from '@/lib/dates';
 
 import DocPicker from '@/components/registry/DocPicker';
 import { useMemo, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import RowActions from '@/components/ui/RowActions';
-import Pagination, { usePaged } from '@/components/registry/Pagination';
 import { DetailModal, DvCard, FormModal, FvField } from '@/components/registry/RegistryModal';
 import FinanceSelect from '@/components/registry/FinanceSelect';
 import RupiahInput from '@/components/ui/RupiahInput';
@@ -25,7 +25,6 @@ const badge: Record<string, string> = { ISSUED: 'bg-blue-100 text-blue-700', PAR
 export default function CreditNoteTable({ initialRows }: { initialRows: CNRow[] }) {
   const router = useRouter();
   const toast = useToast();
-  const [search, setSearch] = useState('');
   const [detail, setDetail] = useState<Detail | null>(null);
   const [opening, setOpening] = useState(false);
   const openRef = useRef(false);
@@ -38,14 +37,6 @@ export default function CreditNoteTable({ initialRows }: { initialRows: CNRow[] 
   const [reference, setReference] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return initialRows;
-    return initialRows.filter((r) => [r.doc_no, r.client_name, r.invoice_no, r.return_no].some((v) => (v || '').toLowerCase().includes(q)));
-  }, [initialRows, search]);
-  const paged = usePaged(filtered, search);
-  const totalIssued = filtered.reduce((s, r) => s + r.amount, 0);
-  const totalBalance = filtered.reduce((s, r) => s + (r.amount - r.applied - r.refunded), 0);
 
   async function openDetail(id: string) {
     openRef.current = true;
@@ -89,71 +80,51 @@ export default function CreditNoteTable({ initialRows }: { initialRows: CNRow[] 
   }
 
   return (
-    <div className="list-page">
-      <div className="card-header">
-        <h3><i className="fi fi-rr-badge-percent" style={{ fontSize: 16, color: '#2563eb' }} /> Credit Note</h3>
-        <div className="flex-wrap"><div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari credit note, client, invoice..." value={search} onChange={(e) => setSearch(e.target.value)} /></div></div>
-      </div>
-      <div className="mb-4 flex flex-wrap gap-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-semibold text-slate-400">Total Credit Note Diterbitkan</div>
-          <div className="mt-1 text-lg font-bold text-slate-800">{rp(totalIssued)}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-semibold text-slate-400">Saldo Kredit Belum Terpakai</div>
-          <div className="mt-1 text-lg font-bold text-blue-600">{rp(totalBalance)}</div>
-        </div>
-      </div>
-
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[820px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3 font-semibold">Kode</th>
-              <th className="px-4 py-3 font-semibold">Client</th>
-              <th className="px-4 py-3 font-semibold">Invoice</th>
-              <th className="px-4 py-3 font-semibold">Tanggal</th>
-              <th className="px-4 py-3 font-semibold">Nilai</th>
-              <th className="px-4 py-3 font-semibold">Dipakai</th>
-              <th className="px-4 py-3 font-semibold">Refund</th>
-              <th className="px-4 py-3 font-semibold">Saldo</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paged.pageItems.length === 0 && <tr><td colSpan={10} className="px-4 py-10 text-center text-slate-400">Belum terdapat data credit note</td></tr>}
-            {paged.pageItems.map((r) => {
-              const bal = r.amount - r.applied - r.refunded;
-              return (
-                <tr key={r.id} onClick={(e) => { if ((e.target as HTMLElement).closest('a,button,input,select')) return; openDetail(r.id); }} className="clickable-row border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.doc_no || '-'}</td>
-                  <td className="px-4 py-3 font-medium text-slate-800">{r.client_name}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.invoice_no}</td>
-                  <td className="px-4 py-3 text-slate-600">{fmt(r.cn_date)}</td>
-                  <td className="px-4 py-3 text-slate-600">{rp(r.amount)}</td>
-                  <td className="px-4 py-3 text-slate-600">{rp(r.applied)}</td>
-                  <td className="px-4 py-3 text-slate-600">{rp(r.refunded)}</td>
-                  <td className="px-4 py-3 font-semibold text-blue-600">{rp(bal)}</td>
-                  <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${badge[r.status] || 'bg-slate-100 text-slate-600'}`}>{r.status}</span></td>
-                  <td className="px-4 py-3">
-                    <RowActions actions={[
-                      { label: 'Detail', icon: 'fi fi-rr-eye', onClick: () => openDetail(r.id) },
-                      { label: 'Pakai ke Invoice', icon: 'fi fi-rr-receipt', onClick: () => openMode('apply', r), hidden: bal <= 0 },
-                      { label: 'Refund', icon: 'fi fi-rr-hand-holding-usd', onClick: () => openMode('refund', r), hidden: bal <= 0 },
-                      { label: 'Cetak', icon: 'fi fi-rr-print', href: `/dashboard/credit-notes/${r.id}/print` },
-                    ]} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-3">
-        <Pagination total={paged.total} page={paged.page} totalPages={paged.totalPages} rowsPerPage={paged.rowsPerPage} onPage={paged.setPage} onRows={paged.setRowsPerPage} />
-      </div>
+    <>
+      <DocCardList<CNRow>
+        title="Credit Note"
+        icon="fi fi-rr-badge-percent"
+        rows={initialRows}
+        rowKey={(r) => r.id}
+        searchText={(r) => [r.doc_no, r.client_name, r.invoice_no, r.return_no].map((v) => v || '').join(' ')}
+        searchPlaceholder="Cari credit note, client, invoice..."
+        emptyText="Belum terdapat data credit note"
+        onRowClick={(r) => openDetail(r.id)}
+        beforeList={(filtered) => (
+          <div className="mb-3 flex flex-wrap gap-3" style={{ padding: '0 4px' }}>
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="text-xs font-semibold text-slate-400">Total Credit Note Diterbitkan</div>
+              <div className="mt-1 text-lg font-bold text-slate-800">{rp(filtered.reduce((s, r) => s + r.amount, 0))}</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="text-xs font-semibold text-slate-400">Saldo Kredit Belum Terpakai</div>
+              <div className="mt-1 text-lg font-bold text-blue-600">{rp(filtered.reduce((s, r) => s + (r.amount - r.applied - r.refunded), 0))}</div>
+            </div>
+          </div>
+        )}
+        idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}
+        mainCol={{ key: 'client_name', label: 'Client', get: (r) => r.client_name }}
+        cols={[
+          { key: 'invoice_no', label: 'Invoice', get: (r) => r.invoice_no },
+          { key: 'cn_date', label: 'Tanggal', get: (r) => r.cn_date, render: (r) => fmt(r.cn_date) },
+          { key: 'amount', label: 'Nilai', get: (r) => r.amount, render: (r) => rp(r.amount) },
+          { key: 'applied', label: 'Dipakai', get: (r) => r.applied, render: (r) => rp(r.applied) },
+          { key: 'refunded', label: 'Refund', get: (r) => r.refunded, render: (r) => rp(r.refunded) },
+          { key: 'balance', label: 'Saldo', get: (r) => r.amount - r.applied - r.refunded, render: (r) => <span className="font-semibold text-blue-600">{rp(r.amount - r.applied - r.refunded)}</span> },
+          { key: 'status', label: 'Status', get: (r) => r.status, render: (r) => <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${badge[r.status] || 'bg-slate-100 text-slate-600'}`}>{r.status}</span> },
+        ]}
+        actions={(r) => {
+          const bal = r.amount - r.applied - r.refunded;
+          return (
+            <RowActions actions={[
+              { label: 'Detail', icon: 'fi fi-rr-eye', onClick: () => openDetail(r.id) },
+              { label: 'Pakai ke Invoice', icon: 'fi fi-rr-receipt', onClick: () => openMode('apply', r), hidden: bal <= 0 },
+              { label: 'Refund', icon: 'fi fi-rr-hand-holding-usd', onClick: () => openMode('refund', r), hidden: bal <= 0 },
+              { label: 'Cetak', icon: 'fi fi-rr-print', href: `/dashboard/credit-notes/${r.id}/print` },
+            ]} />
+          );
+        }}
+      />
 
       {opening && !detail && (
         <DetailModal title="Detail Credit Note" onClose={() => { openRef.current = false; setOpening(false); }}>
@@ -233,6 +204,6 @@ export default function CreditNoteTable({ initialRows }: { initialRows: CNRow[] 
           </div>
         </FormModal>
       )}
-    </div>
+    </>
   );
 }

@@ -1,9 +1,8 @@
 'use client';
 
 import RowActions from '@/components/ui/RowActions';
-import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import DocCardList from '@/components/registry/DocCardList';
 import Modal from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import ProgressChip from '@/components/ProgressChip';
@@ -26,9 +25,7 @@ const statusBadge: Record<string, string> = {
 };
 
 export default function BOQProjectListTable({ initialRows }: { initialRows: BOQProjectRow[] }) {
-  const router = useRouter();
   const toast = useToast();
-  const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<BOQProjectRow | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [prog, setProg] = useState<Record<string, string>>({});
@@ -45,14 +42,6 @@ export default function BOQProjectListTable({ initialRows }: { initialRows: BOQP
     }
   }
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return initialRows;
-    return initialRows.filter(
-      (r) => r.project_name.toLowerCase().includes(q) || r.client_name.toLowerCase().includes(q)
-    );
-  }, [initialRows, search]);
-
   async function handleDelete() {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -66,73 +55,36 @@ export default function BOQProjectListTable({ initialRows }: { initialRows: BOQP
     setDeleteTarget(null);
   }
 
+  const fmt = (d: string) => new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
   return (
-    <div className="list-page">
-      <div className="card-header">
-        <h3><i className="fa-solid fa-layer-group" style={{ fontSize: 16, color: '#2563eb' }} /> BOQ Project</h3>
-        <div className="flex-wrap">
-        <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari project / client..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-        <Link
-          href="/dashboard/boq-project/new"
-          className="btn btn-primary"
-        >
-          <i className="fi fi-rr-plus" /> Tambah BOQ Project
-        </Link>
-      </div>
-      </div>
-      
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3 font-semibold">Kode</th>
-              <th className="px-4 py-3 font-semibold">Project</th>
-              <th className="px-4 py-3 font-semibold">Client</th>
-              <th className="px-4 py-3 font-semibold">Tanggal</th>
-              <th className="px-4 py-3 font-semibold">Items</th>
-              <th className="px-4 py-3 font-semibold">Progress</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={8} className="px-4 py-10 text-center text-slate-400">
-                  Belum terdapat data BOQ Project
-                </td>
-              </tr>
-            )}
-            {filtered.map((r) => (
-              <tr key={r.id} onClick={(e) => { if ((e.target as HTMLElement).closest('a,button,input,select')) return; router.push(`/dashboard/boq-project/${r.id}/view`); }} className="clickable-row border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.doc_no || '-'}</td>
-                <td className="px-4 py-3 font-medium text-slate-800">{r.project_name}</td>
-                <td className="px-4 py-3 text-slate-600">{r.client_name}</td>
-                <td className="px-4 py-3 text-slate-600">
-                  {new Date(r.boq_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
-                </td>
-                <td className="px-4 py-3 text-slate-600">{r.item_count}</td>
-                <td className="px-4 py-3"><ProgressChip value={prog[r.id] ?? r.progress} onChange={(v) => changeProgress(r, v)} /></td>
-                <td className="px-4 py-3">
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${statusBadge[r.status] || 'bg-slate-100 text-slate-600'}`}>
-                    {r.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <RowActions
-                    actions={[
-                      { label: 'Edit', icon: 'fi fi-rr-pencil', href: `/dashboard/boq-project/${r.id}` },
-                      { label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setDeleteTarget(r) },
-                    ]}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
+    <>
+      <DocCardList<BOQProjectRow>
+        title="BOQ Project"
+        icon="fa-solid fa-layer-group"
+        rows={initialRows}
+        rowKey={(r) => r.id}
+        searchText={(r) => `${r.project_name} ${r.client_name} ${r.doc_no || ''}`}
+        searchPlaceholder="Cari project / client..."
+        addLabel="Tambah BOQ Project"
+        addHref="/dashboard/boq-project/new"
+        emptyText="Belum terdapat data BOQ Project"
+        href={(r) => `/dashboard/boq-project/${r.id}/view`}
+        idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}
+        mainCol={{ key: 'project_name', label: 'Project', get: (r) => r.project_name }}
+        cols={[
+          { key: 'client_name', label: 'Client', get: (r) => r.client_name },
+          { key: 'boq_date', label: 'Tanggal', get: (r) => r.boq_date, render: (r) => fmt(r.boq_date) },
+          { key: 'item_count', label: 'Items', get: (r) => r.item_count },
+          { key: 'progress', label: 'Progress', get: (r) => prog[r.id] ?? r.progress, render: (r) => <ProgressChip value={prog[r.id] ?? r.progress} onChange={(v) => changeProgress(r, v)} /> },
+          { key: 'status', label: 'Status', get: (r) => r.status, render: (r) => <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${statusBadge[r.status] || 'bg-slate-100 text-slate-600'}`}>{r.status}</span> },
+        ]}
+        actions={(r) => (
+          <RowActions actions={[
+            { label: 'Edit', icon: 'fi fi-rr-pencil', href: `/dashboard/boq-project/${r.id}` },
+            { label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setDeleteTarget(r) },
+          ]} />
+        )}
+      />
       {deleteTarget && (
         <Modal
           title="Hapus BOQ Project"
@@ -160,6 +112,6 @@ export default function BOQProjectListTable({ initialRows }: { initialRows: BOQP
           </p>
         </Modal>
       )}
-    </div>
+    </>
   );
 }

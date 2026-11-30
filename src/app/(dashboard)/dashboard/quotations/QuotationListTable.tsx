@@ -1,8 +1,9 @@
 'use client';
 
+import DocCardList from '@/components/registry/DocCardList';
+import { dateShort } from '@/lib/format';
 import RowActions from '@/components/ui/RowActions';
-import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Modal from '@/components/Modal';
 import { useToast } from '@/components/Toast';
@@ -26,16 +27,9 @@ const statusBadge: Record<string, string> = {
 export default function QuotationListTable({ initialRows }: { initialRows: QuotationRow[] }) {
   const toast = useToast();
   const router = useRouter();
-  const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<QuotationRow | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return initialRows;
-    return initialRows.filter((r) => r.client_name.toLowerCase().includes(q));
-  }, [initialRows, search]);
 
   async function handleDelete() {
     if (!deleteTarget) return;
@@ -63,69 +57,36 @@ export default function QuotationListTable({ initialRows }: { initialRows: Quota
   }
 
   return (
-    <div className="list-page">
-      <div className="card-header">
-        <h3><i className="fi fi-rr-file-invoice" style={{ fontSize: 16, color: '#2563eb' }} /> Quotations</h3>
-        <div className="flex-wrap">
-        <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari project..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-        <Link
-          href="/dashboard/quotations/new"
-          className="btn btn-primary"
-        >
-          <i className="fi fi-rr-plus" /> Tambah Quotation
-        </Link>
-      </div>
-      </div>
-      
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3 font-semibold">Kode</th>
-              <th className="px-4 py-3 font-semibold">Project Name</th>
-              <th className="px-4 py-3 font-semibold">Tanggal</th>
-              <th className="px-4 py-3 font-semibold">Total</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
-                  Belum terdapat data quotation
-                </td>
-              </tr>
-            )}
-            {filtered.map((r) => (
-              <tr key={r.id} onClick={(e) => { if ((e.target as HTMLElement).closest('a,button,input,select')) return; router.push(`/dashboard/quotations/${r.id}/view`); }} className="clickable-row border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.doc_no || '-'}</td>
-                <td className="px-4 py-3 font-medium text-slate-800">{r.client_name}</td>
-                <td className="px-4 py-3 text-slate-600">
-                  {new Date(r.quote_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
-                </td>
-                <td className="px-4 py-3 text-slate-600">Rp {r.total_amount.toLocaleString('id-ID')}</td>
-                <td className="px-4 py-3">
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${statusBadge[r.status] || 'bg-slate-100 text-slate-600'}`}>
-                    {r.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <RowActions
-                    actions={[
-                { label: 'Cetak', icon: 'fi fi-rr-print', href: `/dashboard/quotations/${r.id}/print` },
-                { label: 'Edit', icon: 'fi fi-rr-pencil', href: `/dashboard/quotations/${r.id}`, hidden: r.status !== 'DRAFT' },
-                { label: acceptingId === r.id ? 'Memproses...' : 'Accept → SO', icon: 'fi fi-rr-check', onClick: () => handleAccept(r.id), disabled: acceptingId === r.id, hidden: r.status !== 'DRAFT' },
-                { label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setDeleteTarget(r), hidden: r.status !== 'DRAFT' },
-                    ]}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <>
+      <DocCardList<QuotationRow>
+        title="Quotations"
+        icon="fi fi-rr-file-invoice"
+        rows={initialRows}
+        rowKey={(r) => r.id}
+        searchText={(r) => `${r.client_name} ${r.doc_no ?? ''}`}
+        searchPlaceholder="Cari project..."
+        addLabel="Tambah Quotation"
+        addHref="/dashboard/quotations/new"
+        emptyText="Belum terdapat data quotation"
+        href={(r) => `/dashboard/quotations/${r.id}/view`}
+        idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}
+        mainCol={{ key: 'client_name', label: 'Project Name', get: (r) => r.client_name }}
+        cols={[
+          { key: 'quote_date', label: 'Tanggal', get: (r) => r.quote_date, render: (r) => dateShort(r.quote_date) },
+          { key: 'total_amount', label: 'Total', get: (r) => r.total_amount, render: (r) => `Rp ${r.total_amount.toLocaleString('id-ID')}` },
+          { key: 'status', label: 'Status', get: (r) => r.status, render: (r) => <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${statusBadge[r.status] || 'bg-slate-100 text-slate-600'}`}>{r.status}</span> },
+        ]}
+        actions={(r) => (
+          <RowActions
+            actions={[
+              { label: 'Cetak', icon: 'fi fi-rr-print', href: `/dashboard/quotations/${r.id}/print` },
+              { label: 'Edit', icon: 'fi fi-rr-pencil', href: `/dashboard/quotations/${r.id}`, hidden: r.status !== 'DRAFT' },
+              { label: acceptingId === r.id ? 'Memproses...' : 'Accept → SO', icon: 'fi fi-rr-check', onClick: () => handleAccept(r.id), disabled: acceptingId === r.id, hidden: r.status !== 'DRAFT' },
+              { label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setDeleteTarget(r), hidden: r.status !== 'DRAFT' },
+            ]}
+          />
+        )}
+      />
 
       {deleteTarget && (
         <Modal
@@ -154,6 +115,6 @@ export default function QuotationListTable({ initialRows }: { initialRows: Quota
           </p>
         </Modal>
       )}
-    </div>
+    </>
   );
 }

@@ -4,6 +4,8 @@ import PhoneInput from '@/components/PhoneInput';
 import Select from '@/components/ui/Select';
 import { useMemo, useRef, useState } from 'react';
 import Modal from '@/components/Modal';
+import DocCardList from '@/components/registry/DocCardList';
+import RowActions from '@/components/ui/RowActions';
 import { useToast } from '@/components/Toast';
 import { createClient } from '@/lib/supabase/client';
 import { saveAccount, deleteAccount, type AccountInput } from './actions';
@@ -54,21 +56,12 @@ export default function AccountsTable({
   const supabase = createClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<AccountInput>(emptyForm());
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AccountRow | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return initialRows;
-    return initialRows.filter(
-      (r) => r.full_name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q) || r.role.toLowerCase().includes(q)
-    );
-  }, [initialRows, search]);
 
   // 1 team member = 1 akun: hanya tampilkan yang belum tertaut ke akun lain
   const availableMembers = useMemo(() => {
@@ -184,102 +177,40 @@ export default function AccountsTable({
   }
 
   return (
-    <div className="list-page">
-      <div className="card-header">
-        <h3><i className="fi fi-rr-user-lock" style={{ fontSize: 16, color: '#2563eb' }} /> Master Akun</h3>
-        <div className="flex-wrap">
-        <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari nama / email / role..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-        <button
-          onClick={openAdd}
-          className="btn btn-primary"
-        >
-          <i className="fi fi-rr-plus" /> Tambah Akun
-        </button>
-      </div>
-      </div>
-      
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3 font-semibold">Akun</th>
-              <th className="px-4 py-3 font-semibold">Team Member</th>
-              <th className="px-4 py-3 font-semibold">Role</th>
-              <th className="px-4 py-3 font-semibold">Warna Kursor</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
-                  Belum terdapat data akun
-                </td>
-              </tr>
-            )}
-            {filtered.map((r) => (
-              <tr key={r.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-sm font-bold text-brand-600">
-                      {r.photo_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={r.photo_url} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        r.full_name.charAt(0).toUpperCase()
-                      )}
-                    </div>
-                    <div>
-                      <div className="font-medium text-slate-800">
-                        {r.full_name}
-                        {r.id === currentUserId && <span className="ml-1.5 text-[10px] font-bold text-brand-600">(Anda)</span>}
-                      </div>
-                      <div className="text-xs text-slate-400">{r.email}</div>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-slate-600">{r.team_member_name || '-'}</td>
-                <td className="px-4 py-3 text-slate-600">{r.role}</td>
-                <td className="px-4 py-3">
-                  <span className="inline-flex items-center gap-2 text-xs text-slate-500">
-                    <span className="h-4 w-4 rounded-full border border-black/10" style={{ background: r.cursor_color }} />
-                    {r.cursor_color.toUpperCase()}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
-                      r.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
-                    }`}
-                  >
-                    {r.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-end gap-1.5">
-                    <button
-                      onClick={() => openEdit(r)}
-                      className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100"
-                    >
-                      Edit
-                    </button>
-                    {r.id !== currentUserId && (
-                      <button
-                        onClick={() => setDeleteTarget(r)}
-                        className="rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
-                      >
-                        Hapus
-                      </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <>
+      <DocCardList<AccountRow>
+        title="Master Akun"
+        icon="fi fi-rr-user-lock"
+        rows={initialRows}
+        rowKey={(r) => r.id}
+        searchText={(r) => `${r.full_name} ${r.email} ${r.role}`}
+        searchPlaceholder="Cari nama / email / role..."
+        addLabel="Tambah Akun"
+        onAdd={openAdd}
+        emptyText="Belum terdapat data akun"
+        onRowClick={openEdit}
+        idCol={{ key: 'role', label: 'Role', get: (r) => r.role }}
+        mainCol={{ key: 'full_name', label: 'Akun', get: (r) => r.full_name, render: (r) => <>{r.full_name}{r.id === currentUserId && <span className="ml-1.5 text-[10px] font-bold text-brand-600">(Anda)</span>}</> }}
+        cols={[
+          { key: 'email', label: 'Email', get: (r) => r.email },
+          { key: 'team_member_name', label: 'Team Member', get: (r) => r.team_member_name },
+          { key: 'cursor_color', label: 'Warna Kursor', get: (r) => r.cursor_color, render: (r) => (
+            <span className="inline-flex items-center gap-2 text-xs">
+              <span className="h-4 w-4 rounded-full border border-black/10" style={{ background: r.cursor_color }} />
+              {r.cursor_color.toUpperCase()}
+            </span>
+          ) },
+          { key: 'status', label: 'Status', get: (r) => r.status, render: (r) => (
+            <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${r.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>{r.status}</span>
+          ) },
+        ]}
+        actions={(r) => (
+          <RowActions actions={[
+            { label: 'Edit', icon: 'fi fi-rr-pencil', onClick: () => openEdit(r) },
+            ...(r.id !== currentUserId ? [{ label: 'Hapus', icon: 'fi fi-rr-trash', danger: true, onClick: () => setDeleteTarget(r) }] : []),
+          ]} />
+        )}
+      />
 
       {modalOpen && (
         <Modal
@@ -479,7 +410,7 @@ export default function AccountsTable({
           </p>
         </Modal>
       )}
-    </div>
+    </>
   );
 }
 
