@@ -1,14 +1,12 @@
 import { redirect } from 'next/navigation';
-import { headers } from 'next/headers';
 import '@/styles/registry.css';
 import '@/styles/theme.css';
 import '@/styles/dash.css';
 import { createClient } from '@/lib/supabase/server';
 import DashboardShell from '@/components/DashboardShell';
 import InactiveNotice from '@/components/InactiveNotice';
-import NoAccess from '@/components/NoAccess';
-import { PermProvider } from '@/components/PermProvider';
-import { canAccessPath, canDo, menuKeyForPath, withInherited, type RoleActions } from '@/lib/menu';
+import PermScope from '@/components/PermScope';
+import { withInherited, type RoleActions } from '@/lib/menu';
 
 // Server Component: profil (termasuk role) diambil di server SEBELUM
 // halaman dikirim ke browser. Jadi menu Superuser tidak akan pernah
@@ -55,29 +53,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       roleActions = roleRow.role_actions ?? null;
     }
   }
-  const pathname = headers().get('x-pathname') ?? '';
-  const menuKey = menuKeyForPath(pathname);
-  const can = (a: 'create' | 'edit' | 'delete') => (menuKey ? canDo(allowed, roleActions, menuKey, a) : true);
-  // Halaman form "baru" / "edit" mengikuti izin Create / Edit menu terkait.
-  const rest = menuKey ? pathname.slice(menuKey.length) : '';
-  const needsCreate = /\/new(\/|$)/.test(rest);
-  const needsEdit = /\/edit(\/|$)/.test(rest);
-  const denied = !canAccessPath(allowed, pathname) || (needsCreate && !can('create')) || (needsEdit && !can('edit'));
-
   return (
     <DashboardShell allowedMenus={allowed} profile={profile ?? { id: user.id, full_name: user.email ?? '-', role: 'Staff', photo_url: null, cursor_color: '#5B9BF6' }}>
-      {denied ? (
-        <NoAccess />
-      ) : (
-        <div
-          className="perm-scope"
-          data-no-create={can('create') ? undefined : '1'}
-          data-no-edit={can('edit') ? undefined : '1'}
-          data-no-delete={can('delete') ? undefined : '1'}
-        >
-          <PermProvider value={{ create: can('create'), edit: can('edit'), delete: can('delete') }}>{children}</PermProvider>
-        </div>
-      )}
+      <PermScope allowed={allowed} roleActions={roleActions}>{children}</PermScope>
     </DashboardShell>
   );
 }
