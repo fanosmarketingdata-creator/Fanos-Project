@@ -20,6 +20,10 @@ export default function Tooltip() {
     let cur: HTMLElement | null = null;
     let timer = 0;
     let wide = false;
+    let via: 'bubble' | 'cursor' | null = null; // di mana tooltip sedang tampil
+    // Bila kursor bernama (FigmaCursor) aktif, tooltip tampil dengan "morphing" pada tag nama kursor, bukan balon terpisah.
+    const cursorLive = () => !!document.querySelector('.fc[data-live="true"]');
+    const emit = (text: string | null) => window.dispatchEvent(new CustomEvent('fc-tip', { detail: text }));
 
     const place = (mx?: number) => {
       if (!cur) return;
@@ -39,6 +43,8 @@ export default function Tooltip() {
     const hide = () => {
       window.clearTimeout(timer);
       tip.classList.remove('on');
+      if (via === 'cursor') emit(null);
+      via = null;
       cur = null;
     };
 
@@ -59,9 +65,17 @@ export default function Tooltip() {
       window.clearTimeout(timer);
       cur = el;
       wide = el.getBoundingClientRect().width > 200;
-      const delay = tip.classList.contains('on') ? 0 : 220;
+      const delay = via ? 0 : 220;
       timer = window.setTimeout(() => {
         if (!cur) return;
+        if (cursorLive()) {
+          if (via === 'bubble') tip.classList.remove('on');
+          via = 'cursor';
+          emit(text);
+          return;
+        }
+        if (via === 'cursor') emit(null);
+        via = 'bubble';
         body.textContent = text;
         place(e.clientX);
         tip.classList.add('on');
@@ -73,7 +87,7 @@ export default function Tooltip() {
     const move = (e: PointerEvent) => {
       if (!cur) return;
       if (!cur.isConnected) { hide(); return; }
-      if (wide && tip.classList.contains('on')) place(e.clientX);
+      if (wide && via === 'bubble') place(e.clientX);
     };
 
     document.addEventListener('pointerover', over);

@@ -312,7 +312,13 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 /* Transisi warna saat Superuser mengubah warna kursor; putaran untuk kursor wait. */
-.fc-tag { transition: background-color 0.12s ease-out; }
+.fc-tag { transition: background-color 0.12s ease-out, width 0.24s cubic-bezier(.2, .8, .2, 1), border-radius 0.24s ease; overflow: hidden; }
+.fc-tag { width: max-content; }
+.fc-txt { display: inline-block; }
+/* Tooltip pada kursor: tag nama berubah isi (ukuran huruf SAMA dengan nama). */
+.fc-tag.fc-tip { max-width: min(360px, calc(100vw - 16px)); white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; border-radius: 12px; }
+.fc-morph { animation: fc-morph .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes fc-morph { from { opacity: 0; filter: blur(3px); transform: translateY(3px); } to { opacity: 1; filter: none; transform: none; } }
 .fc-spin { transform-origin: 10px 10px; animation: fc-spin 0.8s linear infinite; }
 @keyframes fc-spin { to { transform: rotate(360deg); } }
 @media print { .fc { display: none !important; } }
@@ -995,7 +1001,7 @@ html[data-dock='bottom'] .ai-card.ai-leave { animation-name: ai-fall-top; }
 ============================================================ */
 .tt {
   position: fixed; left: 0; top: 0; z-index: 3000; pointer-events: none;
-  max-width: min(300px, calc(100vw - 16px));
+  max-width: min(360px, calc(100vw - 16px));
   opacity: 0; transform: translateY(6px) scale(.94); transform-origin: 50% 100%;
   transition: opacity .16s ease, transform .2s cubic-bezier(.2, .9, .3, 1.25);
   --tt-bg: #0f172a; --tt-fg: #f8fafc; --tt-bd: rgba(255, 255, 255, .08);

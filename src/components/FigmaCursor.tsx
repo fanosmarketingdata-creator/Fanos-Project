@@ -185,6 +185,8 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
   const colourRef = useRef(safeColour);
   colourRef.current = safeColour;
   const tagRef = useRef<HTMLDivElement | null>(null);
+  const txtRef = useRef<HTMLSpanElement | null>(null);
+  const tipRef = useRef<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   // Warna bisa berubah tanpa memasang ulang efek.
@@ -198,7 +200,7 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
 
   // Nama bisa berubah tanpa memasang ulang efek.
   useEffect(() => {
-    if (tagRef.current) tagRef.current.textContent = name || 'you';
+    if (txtRef.current && tipRef.current === null) txtRef.current.textContent = name || 'you';
   }, [name]);
 
   useEffect(() => {
@@ -223,7 +225,11 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
 
       const tag = document.createElement('div');
       tag.className = 'fc-tag';
-      tag.textContent = nameRef.current || 'you';
+      const txt = document.createElement('span');
+      txt.className = 'fc-txt';
+      txt.textContent = nameRef.current || 'you';
+      tag.appendChild(txt);
+      txtRef.current = txt;
       tag.style.background = colourRef.current;
       tag.style.color = inkFor(colourRef.current);
       tagRef.current = tag;
@@ -234,6 +240,10 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
       document.body.appendChild(root);
 
       let current: CursorType | null = null;
+      let tagX = 0;
+      let tagH = 0;
+      let tagY = 0;
+      let tagW = 0; // lebar tujuan tag (offsetWidth ikut animasi, jadi tidak dipakai)
       const setType = (t: CursorType) => {
         if (t === current) return;
         current = t;
@@ -242,6 +252,8 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
         svg.style.left = `${-g.hot[0] * s}px`;
         svg.style.top = `${-g.hot[1] * s}px`;
         tag.style.left = `${g.tag[0] * s}px`;
+        tagX = g.tag[0] * s;
+        tagY = g.tag[1] * s;
         tag.style.top = `${g.tag[1] * s}px`;
         root.setAttribute('data-type', t);
       };
@@ -251,7 +263,46 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
 
       const placeTag = () => {
         tag.style.transform = `translate3d(${(st.x - st.tx).toFixed(2)}px,${(st.y - st.ty).toFixed(2)}px,0)`;
+        // Tooltip tidak boleh terpotong di tepi kiri/kanan layar: geser agar teks tetap penuh.
+        if (tipRef.current !== null) {
+          const left = st.x + tagX;
+          const w = tagW;
+          let shift = 0;
+          if (left + w > window.innerWidth - 8) shift = window.innerWidth - 8 - (left + w);
+          if (left + shift < 8) shift = 8 - left;
+          tag.style.marginLeft = `${shift.toFixed(1)}px`;
+          // Tepi bawah: bila tooltip bertingkat tidak muat di bawah kursor, naikkan ke atas kursor.
+          const topY = st.y + tagY;
+          tag.style.marginTop = topY + tagH > window.innerHeight - 8 ? `${-(tagH + tagY + 6)}px` : '0px';
+        } else if (tag.style.marginLeft) { tag.style.marginLeft = ''; tag.style.marginTop = ''; }
       };
+
+      // Morphing: tag nama berubah menjadi isi tooltip (ukuran huruf sama), lebar beranimasi, teks cross-fade.
+      let morphTimer = 0;
+      const morph = (text: string | null) => {
+        const next = text === null ? nameRef.current || 'you' : text;
+        if (txt.textContent === next && (text !== null) === (tipRef.current !== null)) return;
+        tipRef.current = text;
+        const w0 = tag.getBoundingClientRect().width;
+        tag.style.width = 'max-content';
+        tag.classList.toggle('fc-tip', text !== null);
+        txt.textContent = next;
+        const r1 = tag.getBoundingClientRect();
+        const w1 = r1.width;
+        tagH = r1.height;
+        tag.style.width = `${w0}px`;
+        void tag.offsetWidth; // reflow agar transisi lebar berjalan
+        tag.style.width = `${w1}px`;
+        tagW = w1;
+        txt.classList.remove('fc-morph');
+        void txt.offsetWidth;
+        txt.classList.add('fc-morph');
+        window.clearTimeout(morphTimer);
+        morphTimer = window.setTimeout(() => { tag.style.width = ''; }, 300);
+        wake();
+      };
+      const onTip = (e: Event) => morph((e as CustomEvent<string | null>).detail ?? null);
+      window.addEventListener('fc-tip', onTip);
       const frame = (now: number) => {
         const dt = st.last ? Math.min(now - st.last, 64) : 16.7;
         st.last = now;
@@ -309,6 +360,9 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
       window.addEventListener('blur', onHide);
 
       teardown = () => {
+        window.removeEventListener('fc-tip', onTip);
+        window.clearTimeout(morphTimer);
+        tipRef.current = null;
         if (st.raf) cancelAnimationFrame(st.raf);
         mo.disconnect();
         document.removeEventListener('pointermove', onMove);
@@ -322,6 +376,7 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
         document.documentElement.classList.remove('fc-hide-native');
         root.remove();
         tagRef.current = null;
+        txtRef.current = null;
         svgRef.current = null;
       };
     }
