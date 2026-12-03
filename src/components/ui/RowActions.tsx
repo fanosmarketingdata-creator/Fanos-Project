@@ -83,6 +83,7 @@ export default function RowActions({ actions }: { actions: RowAction[] }) {
         type="button"
         className={`row-actions-btn ${open ? 'is-open' : ''}`}
         aria-label="Aksi"
+        title="Aksi"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => {

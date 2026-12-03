@@ -243,6 +243,7 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
       let tagX = 0;
       let tagH = 0;
       let tagY = 0;
+      let morphing = false;
       let tagW = 0; // lebar tujuan tag (offsetWidth ikut animasi, jadi tidak dipakai)
       const setType = (t: CursorType) => {
         if (t === current) return;
@@ -263,18 +264,19 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
 
       const placeTag = () => {
         tag.style.transform = `translate3d(${(st.x - st.tx).toFixed(2)}px,${(st.y - st.ty).toFixed(2)}px,0)`;
-        // Tooltip tidak boleh terpotong di tepi kiri/kanan layar: geser agar teks tetap penuh.
-        if (tipRef.current !== null) {
-          const left = st.x + tagX;
-          const w = tagW;
-          let shift = 0;
-          if (left + w > window.innerWidth - 8) shift = window.innerWidth - 8 - (left + w);
-          if (left + shift < 8) shift = 8 - left;
-          tag.style.marginLeft = `${shift.toFixed(1)}px`;
-          // Tepi bawah: bila tooltip bertingkat tidak muat di bawah kursor, naikkan ke atas kursor.
-          const topY = st.y + tagY;
-          tag.style.marginTop = topY + tagH > window.innerHeight - 8 ? `${-(tagH + tagY + 6)}px` : '0px';
-        } else if (tag.style.marginLeft) { tag.style.marginLeft = ''; tag.style.marginTop = ''; }
+        // Tag (nama maupun tooltip) tidak boleh terpotong di tepi layar: geser agar teks tetap penuh.
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const vh = document.documentElement.clientHeight || window.innerHeight;
+        const left = st.x + tagX;
+        const w = morphing ? tagW : tag.offsetWidth;
+        const h = morphing ? tagH : tag.offsetHeight;
+        let shift = 0;
+        if (left + w > vw - 8) shift = vw - 8 - (left + w);
+        if (left + shift < 8) shift = 8 - left;
+        tag.style.marginLeft = `${shift.toFixed(1)}px`;
+        // Tepi bawah: bila tidak muat di bawah kursor, naikkan ke atas kursor.
+        const topY = st.y + tagY;
+        tag.style.marginTop = topY + h > vh - 8 ? `${-(h + tagY + 6)}px` : '0px';
       };
 
       // Morphing: tag nama berubah menjadi isi tooltip (ukuran huruf sama), lebar beranimasi, teks cross-fade.
@@ -283,22 +285,42 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
         const next = text === null ? nameRef.current || 'you' : text;
         if (txt.textContent === next && (text !== null) === (tipRef.current !== null)) return;
         tipRef.current = text;
-        const w0 = tag.getBoundingClientRect().width;
+        // 1) ukuran awal, 2) ukuran tujuan (diukur dengan isi baru), 3) animasikan lebar + tinggi.
+        const r0 = tag.getBoundingClientRect();
+        const prev = txt.textContent || '';
+        tag.style.transition = 'none';
         tag.style.width = 'max-content';
+        tag.style.height = 'auto';
         tag.classList.toggle('fc-tip', text !== null);
         txt.textContent = next;
         const r1 = tag.getBoundingClientRect();
-        const w1 = r1.width;
+        tag.style.width = `${r0.width}px`;
+        tag.style.height = `${r0.height}px`;
+        void tag.offsetWidth; // reflow: titik awal animasi
+        tag.style.transition = '';
+        tag.classList.add('fc-morphing');
+        tag.style.width = `${r1.width}px`;
+        tag.style.height = `${r1.height}px`;
+        tagW = r1.width;
         tagH = r1.height;
-        tag.style.width = `${w0}px`;
-        void tag.offsetWidth; // reflow agar transisi lebar berjalan
-        tag.style.width = `${w1}px`;
-        tagW = w1;
+        morphing = true;
+        // Teks lama memudar keluar sementara teks baru muncul (cross-fade bertumpuk).
+        const out = document.createElement('span');
+        out.className = 'fc-out';
+        out.textContent = prev;
+        tag.appendChild(out);
+        window.setTimeout(() => out.remove(), 220);
         txt.classList.remove('fc-morph');
         void txt.offsetWidth;
         txt.classList.add('fc-morph');
         window.clearTimeout(morphTimer);
-        morphTimer = window.setTimeout(() => { tag.style.width = ''; }, 300);
+        morphTimer = window.setTimeout(() => {
+          tag.style.width = '';
+          tag.style.height = '';
+          tag.classList.remove('fc-morphing');
+          morphing = false;
+          placeTag();
+        }, 360);
         wake();
       };
       const onTip = (e: Event) => morph((e as CustomEvent<string | null>).detail ?? null);

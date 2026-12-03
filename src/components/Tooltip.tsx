@@ -52,7 +52,15 @@ export default function Tooltip() {
       if (e.pointerType === 'touch') return;
       const t = e.target as Element | null;
       if (!t || !t.closest || t.closest('.tt')) return;
-      const el = t.closest('[title],[data-tt]') as HTMLElement | null;
+      let el = t.closest('[title],[data-tt]') as HTMLElement | null;
+      // Tombol hanya-ikon tanpa title (mis. titik tiga, tutup) memakai aria-label sebagai tooltip.
+      if (!el) {
+        const ic = t.closest('button[aria-label], a[aria-label], [role="button"][aria-label]') as HTMLElement | null;
+        if (ic && !(ic.textContent || '').trim() && !(ic as HTMLButtonElement).disabled) {
+          ic.setAttribute('data-tt', ic.getAttribute('aria-label') || '');
+          el = ic;
+        }
+      }
       if (!el) { if (cur) hide(); return; }
       if (el === cur) return;
       const native = el.getAttribute('title');

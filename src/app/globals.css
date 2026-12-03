@@ -312,12 +312,16 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 /* Transisi warna saat Superuser mengubah warna kursor; putaran untuk kursor wait. */
-.fc-tag { transition: background-color 0.12s ease-out, width 0.24s cubic-bezier(.2, .8, .2, 1), border-radius 0.24s ease; overflow: hidden; }
+.fc-tag { transition: background-color 0.12s ease-out, width 0.34s cubic-bezier(.22, 1, .36, 1), height 0.34s cubic-bezier(.22, 1, .36, 1), border-radius 0.34s cubic-bezier(.22, 1, .36, 1); overflow: hidden; }
+/* Selama morphing, pergeseran anti-terpotong (margin) ikut halus; di luar itu mengikuti kursor tanpa jeda. */
+.fc-tag.fc-morphing { transition: background-color 0.12s ease-out, width 0.34s cubic-bezier(.22, 1, .36, 1), height 0.34s cubic-bezier(.22, 1, .36, 1), border-radius 0.34s cubic-bezier(.22, 1, .36, 1), margin 0.34s cubic-bezier(.22, 1, .36, 1); }
+.fc-out { position: absolute; left: 7px; top: 3px; right: 7px; white-space: nowrap; overflow: hidden; pointer-events: none; animation: fc-out .2s ease-in forwards; }
+@keyframes fc-out { to { opacity: 0; filter: blur(3px); transform: translateY(-3px); } }
 .fc-tag { width: max-content; }
 .fc-txt { display: inline-block; }
 /* Tooltip pada kursor: tag nama berubah isi (ukuran huruf SAMA dengan nama). */
 .fc-tag.fc-tip { max-width: min(360px, calc(100vw - 16px)); white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; border-radius: 12px; }
-.fc-morph { animation: fc-morph .26s cubic-bezier(.2, .8, .2, 1); }
+.fc-morph { animation: fc-morph .3s cubic-bezier(.22, 1, .36, 1) .07s backwards; }
 @keyframes fc-morph { from { opacity: 0; filter: blur(3px); transform: translateY(3px); } to { opacity: 1; filter: none; transform: none; } }
 .fc-spin { transform-origin: 10px 10px; animation: fc-spin 0.8s linear infinite; }
 @keyframes fc-spin { to { transform: rotate(360deg); } }

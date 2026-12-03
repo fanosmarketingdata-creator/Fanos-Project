@@ -1578,3 +1578,6 @@ html.dark .dp-foot { border-color: var(--d-line); }
 .rm-table tr.rm-group td { position: relative; z-index: 1; }
 @media (max-width: 560px) { .rm-table .rm-c { width: 58px; padding-left: 4px; padding-right: 4px; } .rm-table th { font-size: var(--fs-xs); padding: 8px 4px; } .rm-table th i { display: none; } }
 html.dark .rm-table th:not(.paper *) { box-shadow: inset 0 -1px 0 var(--d-line); }
+/* Judul sticky harus solid agar baris yang lewat di bawahnya tidak tembus pandang. */
+.rm-table th { background-color: var(--c-page-bg) !important; }
+html.dark .rm-table th:not(.paper *) { background-color: var(--d-surface-2, #121a2b) !important; }
