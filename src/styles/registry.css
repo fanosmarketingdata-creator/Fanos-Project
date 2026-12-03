@@ -1528,3 +1528,37 @@ html.dark .dp-foot { border-color: var(--d-line); }
   .doc-list .client-card-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .doc-list .client-card-id { flex: 0 0 auto; }
 }
+
+/* Tanpa scroll di luar daftar: 100vh di browser HP lebih tinggi dari layar yang terlihat (bilah alamat),
+   sehingga halaman ikut bisa di-scroll. Halaman daftar dikunci setinggi layar (dvh); hanya isi daftar yang scroll. */
+.app-shell.min-h-screen { min-height: 100dvh; }
+.app-shell:has(main > .perm-scope > .reg-card),
+.app-shell:has(main > .perm-scope > .list-page),
+.app-shell:has(main > .perm-scope > div > .reg-card),
+.app-shell:has(main > .perm-scope > div > .list-page) {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+@media print { .app-shell { height: auto !important; max-height: none !important; overflow: visible !important; } }
+
+/* ---- Rapikan tampilan daftar di HP ---- */
+@media (max-width: 768px) {
+  /* Judul, pencarian (1 baris penuh), lalu tombol aksi rata dalam 1 baris */
+  .card-header { gap: 8px; }
+  .card-header .flex-wrap { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .card-header .flex-wrap > .search-box { flex: 1 1 100%; order: -1; max-width: none; }
+  .card-header .flex-wrap > .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+  .card-header .flex-wrap > select, .card-header .flex-wrap > div { flex: 1 1 auto; min-width: 0; }
+
+  /* Kartu lebih ringkas; teks panjang turun baris, tidak saling menimpa */
+  .doc-list .client-card { padding: 10px 12px; gap: 6px 10px; align-items: center; }
+  .doc-list .client-card-id { flex: 1 1 auto; min-width: 0; font-size: var(--fs-xs-plus); }
+  .doc-list .client-card-avatar { width: 30px; height: 30px; font-size: var(--fs-sm); }
+  .doc-list .client-card-main { flex: 1 1 calc(100% - 60px); }
+  .doc-list .client-card-main .name { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .doc-list .client-card-meta { gap: 6px 14px; padding-top: 6px; border-top: 1px dashed var(--c-border-soft); }
+  .doc-list .client-card-meta .item .lbl { display: block; font-size: 9px; }
+  .doc-list .client-card-meta .item .val { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
+  .doc-list .client-card-actions { flex: 0 0 auto; margin-left: auto; }
+}

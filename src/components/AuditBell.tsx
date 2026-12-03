@@ -29,6 +29,17 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
   const queue = useRef<Feed[]>([]);
   const busy = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+  const [mobile, setMobile] = useState(false);
+
+  // Layar kecil: panel tampil penuh 1 halaman (dengan tombol X), bukan dropdown yang terpotong.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const on = () => setMobile(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -82,12 +93,19 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
   useEffect(() => {
     if (!open) return;
     load();
-    const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const onDown = (e: MouseEvent) => { const t = e.target as Node; if (ref.current && !ref.current.contains(t) && !(popRef.current && popRef.current.contains(t))) setOpen(false); };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
   }, [open, load]);
+
+  useEffect(() => {
+    if (!open || !mobile) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [open, mobile]);
 
   const unread = logs.filter((l) => Date.parse(l.created_at) > seen && l.user_id !== meId).length;
 
@@ -125,13 +143,20 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
         )}
       </button>
 
-      {open && (
-        <div role="menu" className={`ab-pop absolute ${popClass ?? 'right-0 top-full mt-3.5'} z-[700] w-[340px] max-w-[92vw] rounded-xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.12)]`}>
+      {open && !mobile && (
+        <div role="menu" ref={popRef} className={`ab-pop absolute ${popClass ?? 'right-0 top-full mt-3.5'} z-[700] w-[340px] max-w-[92vw] rounded-xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.12)]`}>
           <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
             <span className="text-[12px] font-bold text-slate-800">{en ? 'Recent activity' : 'Aktivitas terbaru'}</span>
-            <button type="button" onClick={markRead} className="text-[11px] font-medium text-brand-500 hover:underline">{en ? 'Mark all as read' : 'Tandai sudah dibaca'}</button>
+            <span className="flex items-center gap-3">
+              <button type="button" onClick={markRead} className="text-[11px] font-medium text-brand-500 hover:underline">{en ? 'Mark all as read' : 'Tandai sudah dibaca'}</button>
+              {mobile && (
+                <button type="button" onClick={() => { markRead(); setOpen(false); }} aria-label={en ? 'Close' : 'Tutup'} className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+                  <i className="fi fi-rr-cross-small text-[18px] leading-none" />
+                </button>
+              )}
+            </span>
           </div>
-          <div className="max-h-[380px] overflow-y-auto p-1.5">
+          <div className={`${mobile ? 'min-h-0 flex-1' : 'max-h-[380px]'} overflow-y-auto p-1.5`}>
             {logs.length === 0 && <div className="px-3 py-8 text-center text-[12px] text-slate-400">{en ? 'No activity yet' : 'Belum ada aktivitas'}</div>}
             {logs.map((l) => {
               const m = ACTION_META[l.action];
@@ -159,6 +184,49 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
             </Link>
           )}
         </div>
+      )}
+      {open && mobile && mounted && createPortal(
+        <div role="dialog" aria-modal="true" ref={popRef} className="ab-pop fixed inset-0 z-[1000] flex flex-col bg-white">
+          <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
+            <span className="text-[12px] font-bold text-slate-800">{en ? 'Recent activity' : 'Aktivitas terbaru'}</span>
+            <span className="flex items-center gap-3">
+              <button type="button" onClick={markRead} className="text-[11px] font-medium text-brand-500 hover:underline">{en ? 'Mark all as read' : 'Tandai sudah dibaca'}</button>
+              {mobile && (
+                <button type="button" onClick={() => { markRead(); setOpen(false); }} aria-label={en ? 'Close' : 'Tutup'} className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+                  <i className="fi fi-rr-cross-small text-[18px] leading-none" />
+                </button>
+              )}
+            </span>
+          </div>
+          <div className={`${mobile ? 'min-h-0 flex-1' : 'max-h-[380px]'} overflow-y-auto p-1.5`}>
+            {logs.length === 0 && <div className="px-3 py-8 text-center text-[12px] text-slate-400">{en ? 'No activity yet' : 'Belum ada aktivitas'}</div>}
+            {logs.map((l) => {
+              const m = ACTION_META[l.action];
+              const isNew = Date.parse(l.created_at) > seen && l.user_id !== meId;
+              return (
+                <div key={l.id} className="flex gap-2.5 rounded-lg px-2.5 py-2 hover:bg-slate-50">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] text-white" style={{ background: m.color }}>
+                    <i className={`${m.icon} leading-none`} />
+                  </span>
+                  <div className="min-w-0 flex-1" data-no-i18n>
+                    <div className="text-[12px] leading-snug text-slate-700">
+                      <b>{meId && l.user_id === meId ? (en ? 'You' : 'Anda') : l.user_name || 'System'}</b> {actionVerb(l.action, en)} {entityLabel(l.table_name, en)}
+                    </div>
+                    {recordText(l) && <div className="truncate text-[11.5px] font-semibold text-slate-800">{recordText(l)}</div>}
+                    <div className="text-[10.5px] text-slate-400">{timeAgo(l.created_at, en)}</div>
+                  </div>
+                  {isNew && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
+                </div>
+              );
+            })}
+          </div>
+          {isSuperuser && (
+            <Link href="/dashboard/audit-log" onClick={() => setOpen(false)} className="block border-t border-slate-100 px-3.5 py-2.5 text-center text-[12px] font-semibold text-brand-500 hover:bg-slate-50">
+              {en ? 'View full audit log' : 'Lihat seluruh log audit'} →
+            </Link>
+          )}
+        </div>,
+        document.body
       )}
 
       {mounted && toast && createPortal(
