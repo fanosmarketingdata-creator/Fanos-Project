@@ -4,6 +4,7 @@ import './globals.css';
 import '@/styles/dark.css';
 import { cookies } from 'next/headers';
 import PageTitle from '@/components/PageTitle';
+import Tooltip from '@/components/Tooltip';
 import { ToastProvider } from '@/components/Toast';
 import I18nProvider from '@/components/I18nProvider';
 import { LANG_COOKIE, parseLang } from '@/lib/i18n/lang';
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-[#f4f7fb] text-slate-800 antialiased">
         <I18nProvider lang={lang}>
           <PageTitle />
+          <Tooltip />
           <ToastProvider>{children}</ToastProvider>
         </I18nProvider>
       </body>

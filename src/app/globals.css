@@ -988,3 +988,32 @@ html[data-dock='bottom'] .ai-card.ai-leave { animation-name: ai-fall-top; }
 .login-page .login-card .login-logo-top img { height: 32px; width: auto; }
 /* Logo dinaikkan sedikit dari judul */
 .login-page .login-card .login-logo-top { transform: translateY(-14px); }
+
+/* ============================================================
+   TOOLTIP GLOBAL (components/Tooltip.tsx)
+   Light mode: kapsul gelap. Dark mode: kapsul terang (sama seperti island notifikasi).
+============================================================ */
+.tt {
+  position: fixed; left: 0; top: 0; z-index: 3000; pointer-events: none;
+  max-width: min(300px, calc(100vw - 16px));
+  opacity: 0; transform: translateY(6px) scale(.94); transform-origin: 50% 100%;
+  transition: opacity .16s ease, transform .2s cubic-bezier(.2, .9, .3, 1.25);
+  --tt-bg: #0f172a; --tt-fg: #f8fafc; --tt-bd: rgba(255, 255, 255, .08);
+}
+.tt[data-side="bottom"] { transform: translateY(-6px) scale(.94); transform-origin: 50% 0; }
+.tt.on { opacity: 1; transform: none; }
+.tt-body {
+  background: var(--tt-bg); color: var(--tt-fg); border: 1px solid var(--tt-bd);
+  padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 1.4;
+  white-space: pre-line; overflow-wrap: anywhere; letter-spacing: .1px;
+  box-shadow: 0 10px 28px -8px rgba(15, 23, 42, .45), 0 2px 6px rgba(15, 23, 42, .18);
+}
+.tt-arrow {
+  position: absolute; width: 9px; height: 9px; background: var(--tt-bg); border: 1px solid var(--tt-bd);
+  transform: translateX(-50%) rotate(45deg); bottom: -4.5px; border-top: 0; border-left: 0;
+}
+.tt[data-side="bottom"] .tt-arrow { bottom: auto; top: -4.5px; border: 1px solid var(--tt-bd); border-bottom: 0; border-right: 0; }
+html.dark .tt { --tt-bg: #f8fafc; --tt-fg: #0b0b0f; --tt-bd: rgba(15, 23, 42, .1); }
+html.dark .tt-body { box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06); }
+@media (prefers-reduced-motion: reduce) { .tt { transition: opacity .1s linear; transform: none !important; } }
+@media print { .tt { display: none; } }

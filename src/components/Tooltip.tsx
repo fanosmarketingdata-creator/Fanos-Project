@@ -1,0 +1,99 @@
+'use client';
+
+import { useEffect } from 'react';
+
+// Tooltip global: menggantikan tooltip bawaan browser untuk SEMUA elemen ber-atribut title (atau data-tt).
+// Atribut title dipindah ke data-tt saat disorot supaya tooltip bawaan tidak ikut muncul.
+// Tampilan & animasi: lihat .tt di globals.css (otomatis mengikuti dark/light mode).
+export default function Tooltip() {
+  useEffect(() => {
+    const tip = document.createElement('div');
+    tip.className = 'tt';
+    tip.setAttribute('role', 'tooltip');
+    const body = document.createElement('div');
+    body.className = 'tt-body';
+    const arrow = document.createElement('i');
+    arrow.className = 'tt-arrow';
+    tip.append(body, arrow);
+    document.body.appendChild(tip);
+
+    let cur: HTMLElement | null = null;
+    let timer = 0;
+    let wide = false;
+
+    const place = (mx?: number) => {
+      if (!cur) return;
+      const r = cur.getBoundingClientRect();
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const ax = wide && mx !== undefined ? mx : r.left + r.width / 2;
+      const left = Math.min(Math.max(ax - w / 2, 8), Math.max(8, window.innerWidth - w - 8));
+      let top = r.top - h - 10;
+      let side = 'top';
+      if (top < 8) { top = r.bottom + 10; side = 'bottom'; }
+      tip.style.left = `${Math.round(left)}px`;
+      tip.style.top = `${Math.round(top)}px`;
+      tip.dataset.side = side;
+      arrow.style.left = `${Math.round(Math.min(Math.max(ax - left, 14), w - 14))}px`;
+    };
+    const hide = () => {
+      window.clearTimeout(timer);
+      tip.classList.remove('on');
+      cur = null;
+    };
+
+    const over = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const t = e.target as Element | null;
+      if (!t || !t.closest || t.closest('.tt')) return;
+      const el = t.closest('[title],[data-tt]') as HTMLElement | null;
+      if (!el) { if (cur) hide(); return; }
+      if (el === cur) return;
+      const native = el.getAttribute('title');
+      if (native !== null) {
+        if (native.trim()) el.setAttribute('data-tt', native);
+        el.removeAttribute('title');
+      }
+      const text = el.getAttribute('data-tt');
+      if (!text) { hide(); return; }
+      window.clearTimeout(timer);
+      cur = el;
+      wide = el.getBoundingClientRect().width > 200;
+      const delay = tip.classList.contains('on') ? 0 : 220;
+      timer = window.setTimeout(() => {
+        if (!cur) return;
+        body.textContent = text;
+        place(e.clientX);
+        tip.classList.add('on');
+      }, delay);
+    };
+    const out = (e: PointerEvent) => {
+      if (cur && !cur.contains(e.relatedTarget as Node | null)) hide();
+    };
+    const move = (e: PointerEvent) => {
+      if (!cur) return;
+      if (!cur.isConnected) { hide(); return; }
+      if (wide && tip.classList.contains('on')) place(e.clientX);
+    };
+
+    document.addEventListener('pointerover', over);
+    document.addEventListener('pointerout', out);
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerdown', hide);
+    document.addEventListener('keydown', hide);
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('blur', hide);
+    return () => {
+      document.removeEventListener('pointerover', over);
+      document.removeEventListener('pointerout', out);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerdown', hide);
+      document.removeEventListener('keydown', hide);
+      window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('blur', hide);
+      window.clearTimeout(timer);
+      tip.remove();
+    };
+  }, []);
+  return null;
+}

@@ -1562,3 +1562,19 @@ html.dark .dp-foot { border-color: var(--d-line); }
   .doc-list .client-card-meta .item .val { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
   .doc-list .client-card-actions { flex: 0 0 auto; margin-left: auto; }
 }
+
+/* Teks panjang di kolom (mis. "Transfer BCA - Edward (Non-PPN)") turun baris di dalam kolomnya,
+   tidak meluber ke tombol aksi (⋮) di kanan. */
+.doc-list .client-card-meta .item { min-width: 0; }
+.doc-list .client-card-meta .item .val { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3; }
+.doc-list .client-card-meta { padding-right: 8px; }
+.doc-list .client-card-actions { position: relative; z-index: 1; }
+
+/* Hak Akses (role): judul kolom Menu / View / Create / Edit / Delete / Semua tetap terlihat di atas saat discroll.
+   overflow:hidden/auto pada pembungkus menjadikannya "wadah scroll" sehingga sticky tidak bekerja; diganti clip. */
+.rm-wrap { overflow: clip; }
+.rm-table { min-width: 0; }
+.rm-table th { top: 0; z-index: 4; box-shadow: inset 0 -1px 0 var(--c-border-card); }
+.rm-table tr.rm-group td { position: relative; z-index: 1; }
+@media (max-width: 560px) { .rm-table .rm-c { width: 58px; padding-left: 4px; padding-right: 4px; } .rm-table th { font-size: var(--fs-xs); padding: 8px 4px; } .rm-table th i { display: none; } }
+html.dark .rm-table th:not(.paper *) { box-shadow: inset 0 -1px 0 var(--d-line); }

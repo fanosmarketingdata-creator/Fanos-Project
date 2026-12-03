@@ -483,7 +483,7 @@ export default function DashboardClient({ data, allowed = null }: { data: DashDa
           </div>
         </Panel>
 
-        <Panel title="Piutang" href="/dashboard/outstanding">
+        <Panel title="Piutang">
           <div className="dx-rc">
             <div className="dx-rc-top">
               <div className="dx-big sm">{collectedPct}<small>%</small></div>
@@ -491,7 +491,7 @@ export default function DashboardClient({ data, allowed = null }: { data: DashDa
             </div>
             <div className="dx-seg" onMouseLeave={() => setSeg(null)}>
               {segs.map((s) => (
-                <DLink key={s.k} href="/dashboard/outstanding" onMouseEnter={() => setSeg(s.k)} className={seg && seg !== s.k ? 'dim' : ''} style={{ width: `${(s.v / segTotal) * 100}%`, background: s.color }} title={`${s.label}: ${idr(s.v)}`} />
+                <DLink key={s.k} href={s.k === 'PAID' ? '/dashboard/payments' : '/dashboard/outstanding'} onMouseEnter={() => setSeg(s.k)} className={seg && seg !== s.k ? 'dim' : ''} style={{ width: `${(s.v / segTotal) * 100}%`, background: s.color }} title={`${s.label}: ${idr(s.v)}`} />
               ))}
             </div>
             <div className="dx-segl">

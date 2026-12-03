@@ -52,6 +52,7 @@ const RULES: Rule[] = [
   [/^SKU (.+) tidak ada di invoice ini$/, (m) => `SKU ${m[1]} is not on this invoice`],
   [/^Diskon Invoice \((.+)%\)$/, (m) => `Invoice Discount (${m[1]}%)`],
   [/^Pajak Invoice \((.+)%\)$/, (m) => `Invoice Tax (${m[1]}%)`],
+  [/^(Lunas|Sebagian|Belum Lunas): (Rp .+)$/, (m) => `${m[1] === 'Lunas' ? 'Paid' : m[1] === 'Sebagian' ? 'Partial' : 'Unpaid'}: ${m[2]}`],
   [/^Memotong Piutang Invoice \(sisa (.+)\)$/, (m) => `Reducing Invoice Receivable (remaining ${m[1]})`],
   [/^Invoice tidak cukup untuk menyerap seluruh Credit Note\. Sisa (Rp .+):$/, (m) => `The invoice cannot absorb the whole Credit Note. Remaining ${m[1]}:`],
   [/^Saldo Credit Note: (Rp .+)$/, (m) => `Credit Note balance: ${m[1]}`],
