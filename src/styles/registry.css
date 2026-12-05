@@ -1591,8 +1591,8 @@ html.dark .rm-table th:not(.paper *) { background-color: var(--d-surface-2, #121
 /* Penunjuk scroll baru: garis biru di bawah judul menggantikan scrollbar di sisi kanan. */
 .reg-card > .reg-body { scrollbar-width: none; -ms-overflow-style: none; padding-right: 0; }
 .reg-card > .reg-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
-.scroll-line { flex: 0 0 1.5px; height: 1.5px; margin-top: -1.5px; position: relative; z-index: 4; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
-.scroll-line[data-on] { opacity: 1; }
+.scroll-line { margin-right: 70px; flex: 0 0 1.5px; height: 1.5px; margin-top: -1.5px; position: relative; z-index: 4; opacity: 0; transform: translateY(6px) scaleY(.4); transform-origin: bottom left; transition: opacity .45s cubic-bezier(.4,0,.2,1), transform .45s cubic-bezier(.4,0,.2,1); pointer-events: none; }
+.scroll-line[data-on] { opacity: 1; transform: none; }
 /* Garis biru-langit: memudar di pangkal, ujung kanan LANCIP (meruncing), cahaya lembut menyebar ke atas dari ujungnya.
    Lebar diatur langsung oleh skrip saat scroll (tanpa transisi) supaya bergerak seketika. */
 .scroll-line > i { position: absolute; left: 0; bottom: 0; height: 1.5px; width: 0; max-width: 100%; display: block; }
@@ -1603,7 +1603,7 @@ html.dark .rm-table th:not(.paper *) { background-color: var(--d-surface-2, #121
   background: linear-gradient(to top, rgba(74, 147, 198, .42) 0%, rgba(74, 147, 198, .16) 45%, rgba(74, 147, 198, 0) 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 40%, #000 75%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 40%, #000 75%, transparent 100%); }
-.scroll-line > i > b { position: absolute; right: -130px; bottom: 1px; width: 260px; height: 34px; pointer-events: none; display: block;
+.scroll-line > i > b { position: absolute; right: -100px; bottom: 1px; width: 200px; height: 34px; pointer-events: none; display: block;
   background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(74, 147, 198, .7) 0%, rgba(74, 147, 198, .3) 38%, rgba(74, 147, 198, .08) 70%, rgba(74, 147, 198, 0) 100%); }
 html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74, 150, 205, .25) 0%, #4a96cd 18%, #4a96cd 82%, #70b4e2 100%); }
 @media print { .scroll-line { display: none; } }

@@ -48,13 +48,9 @@ export default function RegistryCard({
     const fill = fillRef.current;
     if (!el || !line || !fill) return;
     const max = el.scrollHeight - el.clientHeight;
-    if (max > 2 && el.scrollTop > 2) {
-      line.setAttribute('data-on', '1');
-      fill.style.width = `${Math.min(1, Math.max(0, el.scrollTop / max)) * 100}%`;
-    } else {
-      line.removeAttribute('data-on');
-      fill.style.width = '0%';
-    }
+    const on = max > 2 && el.scrollTop > 2;
+    if (on) line.setAttribute('data-on', '1'); else line.removeAttribute('data-on');
+    fill.style.width = max > 2 ? `${Math.min(1, Math.max(0, el.scrollTop / max)) * 100}%` : '0%';
   };
   useEffect(update); // setiap render (isi/filter berubah)
   useEffect(() => {
