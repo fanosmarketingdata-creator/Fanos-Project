@@ -99,7 +99,7 @@ export default function RegistryCard({
         </div>
       </div>
       <div className="scroll-line" ref={lineRef} aria-hidden="true">
-        <i ref={fillRef} />
+        <i ref={fillRef}><b /></i>
       </div>
       <div className="reg-body" ref={bodyRef}>{children}</div>
       {footer}
