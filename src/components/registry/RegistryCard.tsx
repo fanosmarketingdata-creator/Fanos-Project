@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 // Kerangka halaman registry seperti di index.html:
@@ -35,6 +36,32 @@ export default function RegistryCard({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  // Penunjuk scroll: garis biru di bawah judul — memanjang saat isi di-scroll ke bawah, mengecil saat kembali ke atas.
+  // (Menggantikan scrollbar di sisi kanan.) null = isi muat satu layar, garis disembunyikan.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [prog, setProg] = useState<number | null>(null);
+  const update = () => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    const next = max > 2 ? Math.min(1, Math.max(0, el.scrollTop / max)) : null;
+    setProg((cur) => (cur === next || (cur !== null && next !== null && Math.abs(cur - next) < 0.002) ? cur : next));
+  };
+  useEffect(update); // setiap render (isi/filter berubah)
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    Array.from(el.children).forEach((c) => ro.observe(c));
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
   return (
     <div className="card reg-card">
       <div className="card-header">
@@ -62,7 +89,10 @@ export default function RegistryCard({
           ) : null}
         </div>
       </div>
-      <div className="reg-body">{children}</div>
+      <div className="scroll-line" data-on={prog !== null ? '1' : undefined} aria-hidden="true">
+        <i style={{ transform: `scaleX(${prog ?? 0})` }} />
+      </div>
+      <div className="reg-body" ref={bodyRef}>{children}</div>
       {footer}
     </div>
   );
