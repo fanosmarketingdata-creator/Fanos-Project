@@ -50,7 +50,10 @@ export default function RegistryCard({
     const max = el.scrollHeight - el.clientHeight;
     const on = max > 2 && el.scrollTop > 2;
     if (on) line.setAttribute('data-on', '1'); else line.removeAttribute('data-on');
-    fill.style.width = max > 2 ? `${Math.min(1, Math.max(0, el.scrollTop / max)) * 100}%` : '0%';
+    const p = max > 2 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
+    fill.style.width = `${p * 100}%`;
+    // cahaya meredup saat mendekati ujung kanan (garis tetap sampai ujung)
+    line.style.setProperty('--glow', String(Math.min(1, Math.max(0, (1 - p) / 0.2))));
   };
   useEffect(update); // setiap render (isi/filter berubah)
   useEffect(() => {
