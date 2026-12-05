@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 // Kerangka halaman registry seperti di index.html:
@@ -39,13 +39,22 @@ export default function RegistryCard({
   // Penunjuk scroll: garis biru di bawah judul — memanjang saat isi di-scroll ke bawah, mengecil saat kembali ke atas.
   // (Menggantikan scrollbar di sisi kanan.) null = isi muat satu layar, garis disembunyikan.
   const bodyRef = useRef<HTMLDivElement>(null);
-  const [prog, setProg] = useState<number | null>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLElement>(null);
+  // Langsung menulis ke DOM (tanpa state React) agar garis bergerak seketika saat scroll, tanpa jeda render.
   const update = () => {
     const el = bodyRef.current;
-    if (!el) return;
+    const line = lineRef.current;
+    const fill = fillRef.current;
+    if (!el || !line || !fill) return;
     const max = el.scrollHeight - el.clientHeight;
-    const next = max > 2 ? Math.min(1, Math.max(0, el.scrollTop / max)) : null;
-    setProg((cur) => (cur === next || (cur !== null && next !== null && Math.abs(cur - next) < 0.002) ? cur : next));
+    if (max > 2 && el.scrollTop > 2) {
+      line.setAttribute('data-on', '1');
+      fill.style.width = `${Math.min(1, Math.max(0, el.scrollTop / max)) * 100}%`;
+    } else {
+      line.removeAttribute('data-on');
+      fill.style.width = '0%';
+    }
   };
   useEffect(update); // setiap render (isi/filter berubah)
   useEffect(() => {
@@ -89,8 +98,8 @@ export default function RegistryCard({
           ) : null}
         </div>
       </div>
-      <div className="scroll-line" data-on={prog !== null ? '1' : undefined} aria-hidden="true">
-        <i style={{ width: `${(prog ?? 0) * 100}%` }} />
+      <div className="scroll-line" ref={lineRef} aria-hidden="true">
+        <i ref={fillRef} />
       </div>
       <div className="reg-body" ref={bodyRef}>{children}</div>
       {footer}
