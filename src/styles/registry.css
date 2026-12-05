@@ -1599,11 +1599,10 @@ html.dark .rm-table th:not(.paper *) { background-color: var(--d-surface-2, #121
 .scroll-line > i::before { content: ''; position: absolute; inset: 0;
   background: linear-gradient(90deg, rgba(56, 131, 181, .25) 0%, #3883b5 18%, #3883b5 82%, #5aa3d4 100%);
   }
-.scroll-line > i::after { content: ''; position: absolute; left: 0; right: -6px; bottom: 1px; height: 22px; pointer-events: none;
+.scroll-line > i::after { content: ''; position: absolute; left: 0; right: -40px; bottom: 1px; height: 22px; pointer-events: none;
   background: linear-gradient(to top, rgba(74, 147, 198, .42) 0%, rgba(74, 147, 198, .16) 45%, rgba(74, 147, 198, 0) 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 45%, #000 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 45%, #000 100%);
-  border-radius: 0 14px 0 0; }
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 40%, #000 75%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 40%, #000 75%, transparent 100%); }
 .scroll-line > i > b { position: absolute; right: -130px; bottom: 1px; width: 260px; height: 34px; pointer-events: none; display: block;
   background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(74, 147, 198, .7) 0%, rgba(74, 147, 198, .3) 38%, rgba(74, 147, 198, .08) 70%, rgba(74, 147, 198, 0) 100%); }
 html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74, 150, 205, .25) 0%, #4a96cd 18%, #4a96cd 82%, #70b4e2 100%); }
