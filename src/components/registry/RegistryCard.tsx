@@ -90,7 +90,7 @@ export default function RegistryCard({
         </div>
       </div>
       <div className="scroll-line" data-on={prog !== null ? '1' : undefined} aria-hidden="true">
-        <i style={{ transform: `scaleX(${prog ?? 0})` }} />
+        <i style={{ width: `${(prog ?? 0) * 100}%` }} />
       </div>
       <div className="reg-body" ref={bodyRef}>{children}</div>
       {footer}

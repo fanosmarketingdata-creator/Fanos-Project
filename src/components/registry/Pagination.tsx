@@ -3,13 +3,15 @@
 import Select from '@/components/ui/Select';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-export const ROWS_OPTIONS = [5, 10, 25, 50, 100];
+// Pilihan baris per halaman: minimal 50 (default), lalu 100, 300, 500.
+export const ROWS_OPTIONS = [50, 100, 300, 500];
+export const DEFAULT_ROWS = 50;
 
-// Padanan getPagedData() di index.html: default 25 baris/halaman,
+// Padanan getPagedData() di index.html: default 50 baris/halaman,
 // halaman otomatis kembali ke 1 saat hasil pencarian berubah.
-export function usePaged<T>(items: T[], resetKey: string, initialRows = 25) {
+export function usePaged<T>(items: T[], resetKey: string, initialRows = DEFAULT_ROWS) {
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(initialRows);
+  const [rowsPerPage, setRowsPerPage] = useState(ROWS_OPTIONS.includes(initialRows) ? initialRows : DEFAULT_ROWS);
 
   useEffect(() => setPage(1), [resetKey, rowsPerPage]);
 
@@ -74,7 +76,7 @@ export default function Pagination({
   );
 
   // Pilihan baris/halaman: selalu sertakan nilai yang sedang dipakai (mis. 24) agar label tidak kosong.
-  const rowOptions = Array.from(new Set([...ROWS_OPTIONS, rowsPerPage])).sort((a, b) => a - b);
+  const rowOptions = ROWS_OPTIONS.includes(rowsPerPage) ? ROWS_OPTIONS : [...ROWS_OPTIONS, rowsPerPage].sort((a, b) => a - b);
   const rowsSelect = (
     <Select className="pagination-rows-select" value={rowsPerPage} onChange={(e) => onRows(Number(e.target.value))}>
       {rowOptions.map((v) => (

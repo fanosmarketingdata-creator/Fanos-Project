@@ -1591,10 +1591,14 @@ html.dark .rm-table th:not(.paper *) { background-color: var(--d-surface-2, #121
 /* Penunjuk scroll baru: garis biru di bawah judul menggantikan scrollbar di sisi kanan. */
 .reg-card > .reg-body { scrollbar-width: none; -ms-overflow-style: none; padding-right: 0; }
 .reg-card > .reg-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
-.scroll-line { flex: 0 0 3px; height: 3px; margin-top: -2px; position: relative; z-index: 4; opacity: 0; transition: opacity .2s ease; pointer-events: none; overflow: hidden; border-radius: 3px; }
+.scroll-line { flex: 0 0 2px; height: 2px; margin-top: -2px; position: relative; z-index: 4; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
 .scroll-line[data-on] { opacity: 1; }
-.scroll-line > i { display: block; height: 100%; width: 100%; transform-origin: left center; transition: transform .12s linear;
-  background: linear-gradient(90deg, #2563eb, #60a5fa); box-shadow: 0 0 8px rgba(37, 99, 235, .55); border-radius: 3px; }
-html.dark .scroll-line > i { background: linear-gradient(90deg, #2f6bff, #7aa7ff); box-shadow: 0 0 10px rgba(47, 107, 255, .7); }
+/* Garis tipis biru-langit, memudar di pangkal, sedikit lebih terang di ujung, dengan cahaya lembut ke atas yang paling kuat di ujung. */
+.scroll-line > i { position: absolute; left: 0; bottom: 0; height: 2px; max-width: 100%; display: block; transition: width .12s linear;
+  background: linear-gradient(90deg, rgba(56, 131, 181, .25) 0%, #3883b5 18%, #3883b5 82%, #4a93c6 100%);
+  box-shadow: 0 -3px 7px -3px rgba(56, 131, 181, .45); }
+.scroll-line > i::after { content: ''; position: absolute; right: -130px; bottom: 2px; width: 260px; height: 34px; pointer-events: none;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(74, 147, 198, .7) 0%, rgba(74, 147, 198, .3) 38%, rgba(74, 147, 198, .08) 70%, rgba(74, 147, 198, 0) 100%); }
+html.dark .scroll-line > i { background: linear-gradient(90deg, rgba(74, 150, 205, .25) 0%, #4a96cd 18%, #4a96cd 82%, #62aadb 100%); box-shadow: 0 -5px 10px -3px rgba(74, 150, 205, .6); }
 @media (prefers-reduced-motion: reduce) { .scroll-line > i { transition: none; } }
 @media print { .scroll-line { display: none; } }
