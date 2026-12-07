@@ -3782,3 +3782,8 @@ html:not(.dark) body main .sort-header .sort-th:hover,
 html:not(.dark) body main .sort-header .sort-th.active { color: #2563eb; }
 html:not(.dark) body main .sort-header .sort-th:hover .sort-ind,
 html:not(.dark) body main .sort-header .sort-th.active .sort-ind { color: #2563eb; }
+
+/* Menu navigasi atas (mode gelap): teks & ikon grup menu putih */
+html.dark .group\/nav,
+html.dark .group\/nav i,
+html.dark .group\/nav span { color: #fff; }

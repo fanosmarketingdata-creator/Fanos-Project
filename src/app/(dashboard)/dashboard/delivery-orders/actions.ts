@@ -12,10 +12,15 @@ export async function getSalesOrdersForDelivery() {
   const supabase = createClient();
   const { data } = await supabase
     .from('sales_orders')
-    .select('id, doc_no, so_date, status, clients(project_name)')
+    .select('id, doc_no, so_date, status, clients(project_name), sales_order_items(qty, qty_shipped)')
     .eq('status', 'VERIFIED')
     .order('so_date', { ascending: false });
-  return (data ?? []).map((so) => ({
+  // Sembunyikan SO yang seluruh itemnya sudah terkirim (tidak ada sisa untuk dikirim)
+  const open = (data ?? []).filter((so) => {
+    const items = (so.sales_order_items as unknown as { qty: number; qty_shipped: number | null }[]) ?? [];
+    return items.length === 0 || items.some((it) => Number(it.qty) - Number(it.qty_shipped ?? 0) > 0);
+  });
+  return open.map((so) => ({
     id: so.id,
     doc_no: (so.doc_no as string | null) ?? '',
     so_date: so.so_date as string,
