@@ -52,8 +52,6 @@ export default function RegistryCard({
     if (on) line.setAttribute('data-on', '1'); else line.removeAttribute('data-on');
     const p = max > 2 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
     fill.style.width = `${p * 100}%`;
-    // cahaya meredup saat mendekati ujung kanan (garis tetap sampai ujung)
-    line.style.setProperty('--glow', String(Math.min(1, Math.max(0, (1 - p) / 0.2))));
   };
   useEffect(update); // setiap render (isi/filter berubah)
   useEffect(() => {
@@ -98,7 +96,7 @@ export default function RegistryCard({
         </div>
       </div>
       <div className="scroll-line" ref={lineRef} aria-hidden="true">
-        <i ref={fillRef}><b /></i>
+        <i ref={fillRef} />
       </div>
       <div className="reg-body" ref={bodyRef}>{children}</div>
       {footer}
