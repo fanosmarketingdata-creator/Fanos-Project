@@ -17,6 +17,7 @@ export type InvoiceRow = {
   grand_total: number;
   total_paid: number;
   remaining: number;
+  so_no: string;
   client_name: string;
 };
 
@@ -52,7 +53,7 @@ export default function InvoiceListTable({ initialRows }: { initialRows: Invoice
         icon="fi fi-rr-receipt"
         rows={initialRows}
         rowKey={(r) => r.id}
-        searchText={(r) => `${r.client_name} ${r.doc_no ?? ''}`}
+        searchText={(r) => `${r.client_name} ${r.doc_no ?? ''} ${r.so_no}`}
         searchPlaceholder="Cari client..."
         addLabel="Buat Invoice"
         addHref="/dashboard/invoices/new"
@@ -61,6 +62,7 @@ export default function InvoiceListTable({ initialRows }: { initialRows: Invoice
         idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}
         mainCol={{ key: 'client_name', label: 'Client', get: (r) => r.client_name }}
         cols={[
+          { key: 'so_no', label: 'ID SO', get: (r) => r.so_no, render: (r) => r.so_no || '-' },
           { key: 'inv_date', label: 'Tanggal', get: (r) => r.inv_date, render: (r) => dateShort(r.inv_date) },
           { key: 'grand_total', label: 'Grand Total', get: (r) => r.grand_total, render: (r) => rupiah(r.grand_total) },
           { key: 'total_paid', label: 'Terbayar', get: (r) => r.total_paid, render: (r) => rupiah(r.total_paid) },

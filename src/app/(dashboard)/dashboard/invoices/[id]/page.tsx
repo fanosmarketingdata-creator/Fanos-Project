@@ -9,7 +9,7 @@ import RecordPaymentButton from './RecordPaymentButton';
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
   const [{ data: invoice }, { data: items }, { data: payments }] = await Promise.all([
-    supabase.from('invoices').select('*, clients(project_name, address, city)').eq('id', params.id).single(),
+    supabase.from('invoices').select('*, clients(project_name, address, city), sales_orders(doc_no)').eq('id', params.id).single(),
     supabase.from('invoice_items').select('sku, qty, unit_price, total, products(name)').eq('invoice_id', params.id),
     supabase.from('payments').select('id, doc_no, pay_date, amount, discount, method, reference_no, notes').eq('invoice_id', params.id).order('pay_date'),
   ]);
@@ -24,6 +24,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
       <DetailTop id={invoice.doc_no ?? 'Invoice'} title={client?.project_name ?? '-'} badge={invoice.status} amountLabel="Grand Total" amount={rp(invoice.grand_total)} />
       <DetailCards cards={[
         { icon: 'fi fi-rr-calendar', label: 'Tanggal Invoice', value: dateShort(invoice.inv_date) },
+        { icon: 'fi fi-rr-document', label: 'No. SO', value: (invoice.sales_orders as unknown as { doc_no: string | null } | null)?.doc_no || '-' },
         { icon: 'fi fi-rr-marker', label: 'Alamat', value: [client?.address, client?.city].filter(Boolean).join(', ') || '-' },
         { icon: 'fi fi-rr-check', label: 'Terbayar', value: rp(Number(invoice.total_paid) + Number(invoice.paid_discount ?? 0) + Number(invoice.credit_applied ?? 0)), color: '#16a34a' },
         { icon: 'fi fi-rr-time-quarter-past', label: 'Sisa Tagihan', value: rp(invoice.remaining), color: Number(invoice.remaining) > 0 ? '#dc2626' : '#16a34a' },
