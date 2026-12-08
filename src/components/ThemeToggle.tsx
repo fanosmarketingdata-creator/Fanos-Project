@@ -9,7 +9,7 @@ type VTDocument = Document & { startViewTransition?: (cb: () => void) => { ready
 // Tombol terang/gelap mengambang di kiri bawah (semua halaman, termasuk login).
 // Pilihan disimpan di browser (localStorage) dan TIDAK dihapus saat logout. Bawaan: terang.
 // variant 'fab' = tombol mengambang kiri bawah (halaman login); 'menu' = baris di menu profil.
-export default function ThemeToggle({ variant = 'fab' }: { variant?: 'fab' | 'menu' }) {
+export default function ThemeToggle({ variant = 'fab', onToggle }: { variant?: 'fab' | 'menu'; onToggle?: () => void }) {
   const [dark, setDark] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
 
@@ -29,13 +29,16 @@ export default function ThemeToggle({ variant = 'fab' }: { variant?: 'fab' | 'me
 
   const toggle = () => {
     const next = !dark;
+    onToggle?.();
     const root = document.documentElement;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const doc = document as VTDocument;
 
     if (!reduce && doc.startViewTransition) {
       // Animasi lingkaran yang meluas dari tombol (View Transitions API)
-      const r = btn.current?.getBoundingClientRect();
+      // Menu profil: titik animasi dari foto profil pengguna
+      const origin = variant === 'menu' ? document.querySelector('[data-theme-origin]') : null;
+      const r = (origin ?? btn.current)?.getBoundingClientRect();
       const x = r ? r.left + r.width / 2 : 24;
       const y = r ? r.top + r.height / 2 : window.innerHeight - 24;
       const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));

@@ -1059,3 +1059,6 @@ html.dark .tt-body { box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .7), 0 0 0 1px r
     linear-gradient(rgba(148,163,184,.2), rgba(148,163,184,.2)) 0 74px / 100% 34px no-repeat;
   animation: il-pulse 1.2s ease-in-out infinite; }
 @keyframes il-pulse { 50% { opacity: .45; } }
+
+/* placeholder berkedip untuk field otomatis (Project / Client) saat data dimuat */
+.il-pill { display: inline-block; width: 180px; max-width: 50%; height: 14px; border-radius: 7px; background: rgba(148,163,184,.3); animation: il-pulse 1.1s ease-in-out infinite; vertical-align: middle; }

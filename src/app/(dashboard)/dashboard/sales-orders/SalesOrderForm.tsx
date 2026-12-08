@@ -154,14 +154,14 @@ export default function SalesOrderForm({
             <div className="so-client-auto" style={{ gridColumn: '1 / -1' }}>
               <i className="fi fi-rr-briefcase" />
               <span className="so-client-label">Project</span>
-              {projectName ? <strong>{projectName}</strong> : null}
+              {loadingQuote ? <span className="il-pill" aria-label="Memuat" /> : projectName ? <strong>{projectName}</strong> : null}
             </div>
           )}
           {mode === 'quotation' && (
             <div className="so-client-auto" style={{ gridColumn: '1 / -1' }}>
               <i className="fi fi-rr-user" />
               <span className="so-client-label">Client</span>
-              {clients.find((c) => c.id === clientId) ? (
+              {loadingQuote ? <span className="il-pill" aria-label="Memuat" /> : clients.find((c) => c.id === clientId) ? (
                 <strong>{clients.find((c) => c.id === clientId)?.project_name}</strong>
               ) : null}
             </div>

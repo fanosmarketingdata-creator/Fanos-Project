@@ -110,8 +110,8 @@ export default function NewPackingForm({ salesOrders }: { salesOrders: SOOption[
             <DocPicker value={soId} onChange={(v) => pick(v)} placeholder="Cari Sales Order..."
               options={salesOrders.map((s) => ({ value: s.id, label: `${s.doc_no || '-'} — ${s.client_name}`, sub: new Date(s.so_date).toLocaleDateString('id-ID') }))} />
           </FvField>
-          <AutoInfo label="Nama Project" value={projectName} placeholder="Terisi otomatis setelah Sales Order dipilih" icon="fi fi-rr-briefcase" />
-          <AutoInfo label="Client" value={clientName} placeholder="Terisi otomatis setelah Sales Order dipilih" />
+          <AutoInfo loading={loading} label="Nama Project" value={projectName} placeholder="Terisi otomatis setelah Sales Order dipilih" icon="fi fi-rr-briefcase" />
+          <AutoInfo loading={loading} label="Client" value={clientName} placeholder="Terisi otomatis setelah Sales Order dipilih" />
           <FvField label="Tanggal" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>
           <FvField label="Dikemas Oleh"><input value={packedBy} onChange={(e) => setPackedBy(e.target.value)} placeholder="Nama petugas packing" /></FvField>
         </div>

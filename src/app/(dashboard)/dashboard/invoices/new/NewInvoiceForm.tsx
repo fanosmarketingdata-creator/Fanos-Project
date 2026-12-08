@@ -101,7 +101,7 @@ export default function NewInvoiceForm({ salesOrders, products }: { salesOrders:
               placeholder="Pilih Sales Order yang belum ditagihkan"
             />
           </FvField>
-          <AutoInfo label="Client" value={clientName} placeholder="Terisi otomatis setelah Sales Order dipilih" />
+          <AutoInfo loading={loading} label="Client" value={clientName} placeholder="Terisi otomatis setelah Sales Order dipilih" />
           <FvField label="Tanggal Invoice" required>
             <input type="date" value={invDate} onChange={(e) => setInvDate(e.target.value)} />
           </FvField>
