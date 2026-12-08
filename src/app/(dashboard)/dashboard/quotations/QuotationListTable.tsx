@@ -67,6 +67,7 @@ export default function QuotationListTable({ initialRows }: { initialRows: Quota
         searchPlaceholder="Cari project..."
         addLabel="Tambah Quotation"
         addHref="/dashboard/quotations/new"
+        addChoices={[{ id: 'boq', label: 'Dari BOQ Project', icon: 'fi fi-rr-document' }, { id: 'manual', label: 'Input Manual', icon: 'fi fi-rr-edit' }]}
         emptyText="Belum terdapat data quotation"
         href={(r) => `/dashboard/quotations/${r.id}/view`}
         idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}

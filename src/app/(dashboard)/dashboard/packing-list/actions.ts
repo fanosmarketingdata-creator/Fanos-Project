@@ -10,10 +10,21 @@ export async function getVerifiedSalesOrders() {
   const supabase = createClient();
   const { data } = await supabase
     .from('sales_orders')
-    .select('id, doc_no, so_date, clients(project_name)')
+    .select('id, doc_no, so_date, clients(project_name), sales_order_items(sku, qty), packing_lists(packing_list_items(sku, qty))')
     .eq('status', 'VERIFIED')
     .order('so_date', { ascending: false });
-  return (data ?? []).map((so) => ({
+  // Sembunyikan SO yang seluruh qty-nya sudah dimasukkan ke Packing List
+  const open = (data ?? []).filter((so) => {
+    const items = (so.sales_order_items as unknown as { sku: string; qty: number }[]) ?? [];
+    if (items.length === 0) return true;
+    const packed = new Map<string, number>();
+    ((so.packing_lists as unknown as { packing_list_items: { sku: string; qty: number }[] }[]) ?? []).forEach((pl) =>
+      (pl.packing_list_items ?? []).forEach((i) => packed.set(i.sku, (packed.get(i.sku) ?? 0) + Number(i.qty))));
+    const need = new Map<string, number>();
+    items.forEach((i) => need.set(i.sku, (need.get(i.sku) ?? 0) + Number(i.qty)));
+    return Array.from(need.entries()).some(([sku, q]) => q - (packed.get(sku) ?? 0) > 0);
+  });
+  return open.map((so) => ({
     id: so.id as string,
     doc_no: (so.doc_no as string | null) ?? '',
     so_date: so.so_date as string,

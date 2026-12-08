@@ -81,6 +81,7 @@ export default function SalesOrderListTable({ initialRows }: { initialRows: Sale
         searchPlaceholder="Cari client atau project..."
         addLabel="Tambah Sales Order"
         addHref="/dashboard/sales-orders/new"
+        addChoices={[{ id: 'quotation', label: 'Dari Quotation', icon: 'fi fi-rr-document' }, { id: 'manual', label: 'Input Manual', icon: 'fi fi-rr-edit' }]}
         emptyText="Belum terdapat data Sales Order"
         href={(r) => `/dashboard/sales-orders/${r.id}/view`}
         extra={(filtered) => (

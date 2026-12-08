@@ -1,4 +1,5 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
 import { todayLocal } from '@/lib/dates';
 
 import ProjectClientFields from '@/components/registry/ProjectClientFields';
@@ -42,7 +43,8 @@ export default function SalesOrderForm({
   const [saving, setSaving] = useState(false);
   const [loadingQuote, setLoadingQuote] = useState(false);
 
-  const [mode, setMode] = useState<'quotation' | 'manual'>(initial?.mode ?? 'quotation');
+  const src = useSearchParams().get('src');
+  const [mode, setMode] = useState<'quotation' | 'manual'>(initial?.mode ?? (src === 'manual' ? 'manual' : 'quotation'));
   const [soDate, setSoDate] = useState(initial?.so_date ?? todayLocal());
   const [quotationId, setQuotationId] = useState(initial?.quotation_id ?? '');
   const [clientId, setClientId] = useState(initial?.client_id ?? '');
@@ -126,14 +128,6 @@ export default function SalesOrderForm({
     >
       <Sec title="Informasi Sales Order" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          {!initial?.id && (
-            <FvField label="Sumber Data">
-              <Select value={mode} onChange={(e) => setMode(e.target.value as 'quotation' | 'manual')}>
-                <option value="quotation">Dari Quotation</option>
-                <option value="manual">Input Manual</option>
-              </Select>
-            </FvField>
-          )}
           <FvField label="Tanggal Sales Order" required>
             <input type="date" value={soDate} onChange={(e) => setSoDate(e.target.value)} />
           </FvField>

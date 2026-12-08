@@ -1,4 +1,5 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
 import { todayLocal } from '@/lib/dates';
 
 import RupiahInput from '@/components/ui/RupiahInput';
@@ -41,7 +42,8 @@ export default function QuotationForm({
   const [loadingBOQ, setLoadingBOQ] = useState(false);
   const [unlisted, setUnlisted] = useState<{ sku: string; name: string }[]>([]);
 
-  const [mode, setMode] = useState<'boq' | 'manual'>(initial?.mode ?? 'boq');
+  const src = useSearchParams().get('src');
+  const [mode, setMode] = useState<'boq' | 'manual'>(initial?.mode ?? (src === 'manual' ? 'manual' : 'boq'));
   const [quoteDate, setQuoteDate] = useState(initial?.quote_date ?? todayLocal());
   const [validityDate, setValidityDate] = useState(initial?.validity_date ?? '');
   const [boqProjectId, setBoqProjectId] = useState(initial?.boq_project_id ?? '');
@@ -132,14 +134,6 @@ export default function QuotationForm({
     >
       <Sec title="Informasi Quotation" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          {!initial?.id && (
-            <FvField label="Sumber Data">
-              <Select value={mode} onChange={(e) => setMode(e.target.value as 'boq' | 'manual')}>
-                <option value="boq">Dari BOQ Project</option>
-                <option value="manual">Input Manual</option>
-              </Select>
-            </FvField>
-          )}
           <FvField label="Tanggal Quotation" required>
             <input type="date" value={quoteDate} onChange={(e) => setQuoteDate(e.target.value)} />
           </FvField>

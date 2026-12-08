@@ -1,4 +1,5 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
 import { todayLocal } from '@/lib/dates';
 
 import DocPicker from '@/components/registry/DocPicker';
@@ -26,7 +27,8 @@ const emptyItem = (): ManualDOItem => ({ product_id: null, sku: '', qty: 1, note
 export default function NewDeliveryForm({ salesOrders, clients, products }: { salesOrders: SOOption[]; clients: ClientOption[]; products: ProductOption[] }) {
   const router = useRouter();
   const toast = useToast();
-  const [mode, setMode] = useState<'manual' | 'so'>('so');
+  const src = useSearchParams().get('src');
+  const [mode, setMode] = useState<'manual' | 'so'>(src === 'manual' ? 'manual' : 'so');
   const [docNo, setDocNo] = useState('');
   const [doDate, setDoDate] = useState(todayLocal());
   const [notes, setNotes] = useState('');
@@ -108,12 +110,6 @@ export default function NewDeliveryForm({ salesOrders, clients, products }: { sa
           </FvField>
           <FvField label="Tanggal Kirim" required>
             <input type="date" value={doDate} onChange={(e) => setDoDate(e.target.value)} />
-          </FvField>
-          <FvField label="Sumber Data">
-            <Select value={mode} onChange={(e) => setMode(e.target.value as 'manual' | 'so')}>
-              <option value="so">Dari Sales Order</option>
-              <option value="manual">Input Manual (tanpa Sales Order)</option>
-            </Select>
           </FvField>
           {mode === 'so' ? (
             <FvField label="Sales Order" required>

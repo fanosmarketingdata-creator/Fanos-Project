@@ -11,7 +11,7 @@ import SortHeader, { useSorted, type SortCol } from './SortHeader';
 export type DocCol<T> = SortCol<T> & { render?: (r: T) => ReactNode };
 
 export default function DocCardList<T>({
-  title, icon, rows, rowKey, searchText, searchPlaceholder, addLabel, addHref, onAdd, extra, filters,
+  title, icon, rows, rowKey, searchText, searchPlaceholder, addLabel, addHref, addChoices, onAdd, extra, filters,
   idCol, mainCol, cols, href, onRowClick, actions, emptyText, beforeList, afterList,
 }: {
   title: string;
@@ -23,6 +23,7 @@ export default function DocCardList<T>({
   searchPlaceholder?: string;
   addLabel?: string;
   addHref?: string;
+  addChoices?: { id: string; label: string; icon: string }[];
   onAdd?: () => void;
   extra?: ReactNode | ((filtered: T[]) => ReactNode);
   filters?: ReactNode;
@@ -72,6 +73,7 @@ export default function DocCardList<T>({
       addLabel={addLabel}
       addIcon="fi fi-rr-plus"
       addHref={addHref}
+      addChoices={addChoices}
       onAdd={onAdd}
       filters={filters}
       extra={typeof extra === 'function' ? extra(filtered) : extra}

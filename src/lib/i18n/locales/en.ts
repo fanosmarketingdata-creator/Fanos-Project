@@ -701,6 +701,7 @@ export const ID_EN: Record<string, string> = {
   'Sudah Diretur': 'Already Returned',
   'Sumber': 'Source',
   'Sumber Data': 'Data Source',
+  'Pilih Sumber Data': 'Choose Data Source',
   'Tampilkan kata sandi': 'Show password',
   'Tanggal': 'Date',
   'Tanggal BOQ': 'BOQ Date',

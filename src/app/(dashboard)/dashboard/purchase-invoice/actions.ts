@@ -13,8 +13,21 @@ function refresh() {
 // PO yang sudah di-order / diterima dan dapat ditagihkan.
 export async function getPOsForInvoice() {
   const supabase = createClient();
-  const { data } = await supabase.from('purchase_orders').select('id, doc_no, po_date, status, vendors(company)').in('status', ['ORDERED', 'RECEIVED']).order('po_date', { ascending: false });
-  return (data ?? []).map((p) => ({
+  const { data } = await supabase.from('purchase_orders')
+    .select('id, doc_no, po_date, status, vendors(company), purchase_order_items(sku, qty), purchase_invoices(purchase_invoice_items(sku, qty))')
+    .in('status', ['ORDERED', 'RECEIVED']).order('po_date', { ascending: false });
+  // Sembunyikan PO yang seluruh qty-nya sudah ditagihkan
+  const open = (data ?? []).filter((p) => {
+    const items = (p.purchase_order_items as unknown as { sku: string; qty: number }[]) ?? [];
+    if (items.length === 0) return true;
+    const billed = new Map<string, number>();
+    ((p.purchase_invoices as unknown as { purchase_invoice_items: { sku: string; qty: number }[] }[]) ?? []).forEach((inv) =>
+      (inv.purchase_invoice_items ?? []).forEach((i) => billed.set(i.sku, (billed.get(i.sku) ?? 0) + Number(i.qty))));
+    const need = new Map<string, number>();
+    items.forEach((i) => need.set(i.sku, (need.get(i.sku) ?? 0) + Number(i.qty)));
+    return Array.from(need.entries()).some(([sku, q]) => q - (billed.get(sku) ?? 0) > 0);
+  });
+  return open.map((p) => ({
     id: p.id as string, doc_no: (p.doc_no as string | null) ?? 'PO', po_date: p.po_date as string, status: p.status as string,
     vendor: (p.vendors as unknown as { company: string } | null)?.company ?? '-',
   }));

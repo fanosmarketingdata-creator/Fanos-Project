@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import SourceChoice, { type SourceOption } from './SourceChoice';
 
 // Kerangka halaman registry seperti di index.html:
 // card-header (judul + search + info + tombol New) lalu isi, lalu pagination.
@@ -15,6 +17,7 @@ export default function RegistryCard({
   addIcon,
   onAdd,
   addHref,
+  addChoices,
   searchPlaceholder,
   filters,
   extra,
@@ -30,6 +33,7 @@ export default function RegistryCard({
   addIcon?: string;
   onAdd?: () => void;
   addHref?: string;
+  addChoices?: SourceOption[];
   searchPlaceholder?: string;
   filters?: React.ReactNode;
   extra?: React.ReactNode;
@@ -38,6 +42,8 @@ export default function RegistryCard({
 }) {
   // Penunjuk scroll: garis biru di bawah judul — memanjang saat isi di-scroll ke bawah, mengecil saat kembali ke atas.
   // (Menggantikan scrollbar di sisi kanan.) null = isi muat satu layar, garis disembunyikan.
+  const router = useRouter();
+  const [pick, setPick] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLElement>(null);
@@ -84,7 +90,11 @@ export default function RegistryCard({
           </div>
           {info && <span className="search-info">{info}</span>}
           {extra}
-          {addHref ? (
+          {addHref && addChoices?.length ? (
+            <button type="button" className="btn btn-primary" onClick={() => setPick(true)}>
+              <i className={addIcon || 'fi fi-rr-plus'} /> {addLabel}
+            </button>
+          ) : addHref ? (
             <Link href={addHref} className="btn btn-primary">
               <i className={addIcon || 'fi fi-rr-plus'} /> {addLabel}
             </Link>
@@ -100,6 +110,9 @@ export default function RegistryCard({
       </div>
       <div className="reg-body" ref={bodyRef}>{children}</div>
       {footer}
+      {pick && addHref && addChoices && (
+        <SourceChoice options={addChoices} onClose={() => setPick(false)} onPick={(id) => { setPick(false); router.push(`${addHref}?src=${id}`); }} />
+      )}
     </div>
   );
 }

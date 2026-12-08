@@ -26,6 +26,7 @@ export default function DeliveryOrderListTable({ rows }: { rows: DeliveryOrderRo
       searchPlaceholder="Cari client..."
       addLabel="New Delivery Order"
       addHref="/dashboard/delivery-orders/new"
+      addChoices={[{ id: 'so', label: 'Dari Sales Order', icon: 'fi fi-rr-document' }, { id: 'manual', label: 'Input Manual', icon: 'fi fi-rr-edit' }]}
       emptyText="Belum terdapat data pengiriman"
       href={(r) => `/dashboard/delivery-orders/${r.id}`}
       idCol={{ key: 'doc_no', label: 'Kode', get: (r) => r.doc_no }}
