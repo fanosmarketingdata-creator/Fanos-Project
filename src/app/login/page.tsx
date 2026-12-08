@@ -37,8 +37,8 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('reason') === 'idle') {
-      setInfo('Sesi Anda telah berakhir karena tidak ada aktivitas selama 12 jam. Silakan masuk kembali.');
+    if (new URLSearchParams(window.location.search).get('reason') === 'midnight') {
+      setInfo('Sesi Anda berakhir pukul 00:00 WIB. Silakan masuk kembali.');
     }
   }, []);
 
@@ -100,7 +100,12 @@ export default function LoginPage() {
       await wait(700);
       setPhase('Membuka dashboard...');
       // Tombol tetap berputar sampai dashboard terbuka.
-      router.replace('/dashboard');
+      let dest = '/dashboard';
+      try {
+        const d = JSON.parse(localStorage.getItem('fanos_draft') || 'null');
+        if (d?.path && typeof d.path === 'string' && d.path.startsWith('/dashboard') && Date.now() - d.ts < 12 * 3600 * 1000) dest = d.path;
+      } catch {}
+      router.replace(dest);
       router.refresh();
     } catch {
       setError('Tidak dapat terhubung ke server. Mohon coba kembali beberapa saat lagi.');

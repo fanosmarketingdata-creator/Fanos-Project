@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getMaintenance, isLocked } from '@/lib/maintenance';
+import { DAY_COOKIE, wibDay } from '@/lib/wib';
 
 // Middleware ini menggantikan SELURUH sistem session/redirect manual yang
 // dulu (processLogin/validateSession/logout custom + trik window.top
@@ -44,6 +45,28 @@ export async function middleware(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const isAuthPage = path.startsWith('/login');
+
+  // Sesi harian: berlaku sampai 00:00 WIB. Cookie penanda hari login (terbaca client untuk peringatan).
+  const dayCookie = request.cookies.get(DAY_COOKIE)?.value;
+  if (user) {
+    const today = wibDay();
+    if (dayCookie && dayCookie !== today) {
+      await supabase.auth.signOut();
+      if (path.startsWith('/api/')) {
+        const r = NextResponse.json({ error: 'Sesi berakhir (00:00 WIB). Silakan masuk kembali.' }, { status: 401 });
+        r.cookies.set({ name: DAY_COOKIE, value: '', path: '/', maxAge: 0 });
+        return r;
+      }
+      const u = request.nextUrl.clone(); u.pathname = '/login'; u.search = '?reason=midnight';
+      const r = NextResponse.redirect(u);
+      response.cookies.getAll().forEach((c) => r.cookies.set(c));
+      r.cookies.set({ name: DAY_COOKIE, value: '', path: '/', maxAge: 0 });
+      return r;
+    }
+    if (!dayCookie) response.cookies.set({ name: DAY_COOKIE, value: today, path: '/', maxAge: 172800, sameSite: 'lax' });
+  } else if (dayCookie) {
+    response.cookies.set({ name: DAY_COOKIE, value: '', path: '/', maxAge: 0 });
+  }
 
   // Mode maintenance: semua pengguna selain Superuser melihat halaman pemberitahuan (HTTP 503).
   const maint = await getMaintenance(supabase);

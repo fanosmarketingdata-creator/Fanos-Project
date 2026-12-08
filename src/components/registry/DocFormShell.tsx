@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FullModal } from './RegistryModal';
 
@@ -24,8 +25,17 @@ export default function DocFormShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const close = () => router.push(backHref);
+  const [leaving, setLeaving] = useState(false);
+  // Prefetch halaman tujuan agar penutupan form terasa instan
+  useEffect(() => { router.prefetch(backHref); }, [router, backHref]);
+  const close = () => {
+    if (leaving) return;
+    setLeaving(true); // umpan balik langsung saat menutup, sementara halaman tujuan dimuat
+    router.push(backHref);
+  };
   return (
+    <>
+    {leaving && <div className="leave-overlay" role="status" aria-live="polite"><span className="il-spin" /> Menutup form...</div>}
     <FullModal
       title={title}
       icon={icon}
@@ -43,6 +53,7 @@ export default function DocFormShell({
     >
       {children}
     </FullModal>
+    </>
   );
 }
 

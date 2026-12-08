@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import IdleLogout from '@/components/IdleLogout';
+import MidnightGuard from '@/components/MidnightGuard';
 import { useLang } from '@/components/I18nProvider';
 import { setLang, type Lang } from '@/lib/i18n/lang';
 import FigmaCursor from '@/components/FigmaCursor';
@@ -416,7 +416,7 @@ export default function DashboardShell({
       <NumberInputFix />
       <PushPrompt />
       <FigmaCursor name={profile.full_name || 'you'} colour={profile.cursor_color} />
-      <IdleLogout />
+      <MidnightGuard />
       <MaintenanceNotice isSuperuser={profile.role === 'Superuser'} />
       <ResponsiveTables />
 

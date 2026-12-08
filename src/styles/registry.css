@@ -1458,7 +1458,7 @@ html.dark .pg-chip:hover:not(:disabled) { filter: brightness(1.55); }
 .ph-text { display: inline-flex; align-items: center; gap: 7px; }
 
 /* Sales Order: client otomatis (bukan inputan) & catatan umum yang tingginya bisa diatur */
-.so-client-auto { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--radius-lg); background: var(--c-primary-50); border: 1px solid var(--c-primary-100); color: #1e3a8a; font-size: var(--fs-base); }
+.so-client-auto { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 46px; box-sizing: border-box; border-radius: var(--radius-lg); background: var(--c-primary-50); border: 1px solid var(--c-primary-100); color: #1e3a8a; font-size: var(--fs-base); }
 .so-client-auto i { color: var(--c-accent); display: inline-flex; }
 .so-client-auto .so-client-label { font-size: var(--fs-xs-plus); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--c-text-muted); }
 .so-client-auto strong { font-weight: 700; }
