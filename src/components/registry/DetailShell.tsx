@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FullModal } from './RegistryModal';
@@ -21,8 +22,16 @@ export default function DetailShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const close = () => router.push(backHref);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => { router.prefetch(backHref); }, [router, backHref]);
+  const close = () => {
+    if (leaving) return;
+    setLeaving(true);
+    router.push(backHref);
+  };
   return (
+    <>
+    {leaving && <div className="leave-overlay" role="status" aria-live="polite"><span className="il-spin" /> Menutup...</div>}
     <FullModal
       title={title}
       icon={icon}
@@ -47,5 +56,6 @@ export default function DetailShell({
     >
       <div className="dv2">{children}</div>
     </FullModal>
+    </>
   );
 }
