@@ -1,4 +1,5 @@
 'use client';
+import ItemsLoading from '@/components/ui/ItemsLoading';
 import { todayLocal } from '@/lib/dates';
 
 import DocPicker from '@/components/registry/DocPicker';
@@ -121,7 +122,7 @@ export default function POForm({
       </Sec>
 
       <Sec title="Daftar Item" icon="fi fi-rr-list">
-        {loadingSO && <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>Memuat item dari Sales Order...</p>}
+        {loadingSO ? <ItemsLoading text="Memuat item dari Sales Order..." /> : (
         <div className="fv2-scroll-x">
           <div style={{ minWidth: 700 }}>
             <div className="fv2-item-head">
@@ -148,6 +149,7 @@ export default function POForm({
             ))}
           </div>
         </div>
+        )}
         <button type="button" className="fv2-add-btn" onClick={() => setItems((prev) => [...prev, emptyItem()])}>
           <i className="fi fi-rr-plus" /> Tambah Item
         </button>

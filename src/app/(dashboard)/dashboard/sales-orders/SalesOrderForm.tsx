@@ -1,4 +1,5 @@
 'use client';
+import ItemsLoading from '@/components/ui/ItemsLoading';
 import { useSearchParams } from 'next/navigation';
 import { todayLocal } from '@/lib/dates';
 
@@ -174,7 +175,7 @@ export default function SalesOrderForm({
       </Sec>
 
       <Sec title="Daftar Item" icon="fi fi-rr-list">
-        {loadingQuote && <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>Memuat item dari Quotation...</p>}
+        {loadingQuote ? <ItemsLoading text="Memuat data Quotation..." /> : (
         <div className="fv2-scroll-x">
           <div style={{ minWidth: 700 }}>
             <div className="fv2-item-head">
@@ -201,6 +202,7 @@ export default function SalesOrderForm({
             ))}
           </div>
         </div>
+        )}
         {mode === 'manual' && (
           <button type="button" className="fv2-add-btn" onClick={addItem}>
             <i className="fi fi-rr-plus" /> Tambah Item

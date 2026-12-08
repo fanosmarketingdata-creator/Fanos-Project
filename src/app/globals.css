@@ -1027,3 +1027,35 @@ html.dark .tt { --tt-bg: #f8fafc; --tt-fg: #0b0b0f; --tt-bd: rgba(15, 23, 42, .1
 html.dark .tt-body { box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06); }
 @media (prefers-reduced-motion: reduce) { .tt { transition: opacity .1s linear; transform: none !important; } }
 @media print { .tt { display: none; } }
+
+/* Pop-up pilihan sumber dokumen: animasi masuk/keluar + blur latar */
+.sc-back { animation: sc-fade .18s ease both; }
+.sc-back.sc-out { animation: sc-fade-out .16s ease both; }
+.sc-box { animation: sc-pop .26s cubic-bezier(.2,.9,.3,1.15) both; }
+.sc-out .sc-box { animation: sc-pop-out .16s ease both; }
+.sc-opt { animation: sc-rise .3s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes sc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sc-fade-out { to { opacity: 0; } }
+@keyframes sc-pop { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes sc-pop-out { to { opacity: 0; transform: translateY(6px) scale(.97); } }
+@keyframes sc-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sc-back, .sc-box, .sc-opt { animation: none; } }
+
+/* Loading stage daftar item saat memilih Quotation / BOQ */
+.il-wrap { display: flex; flex-direction: column; gap: 8px; }
+.il-banner { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; color: #3883b5; padding: 4px 2px 6px; }
+.il-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(56,131,181,.25); border-top-color: #3883b5; animation: il-rot .7s linear infinite; }
+.il-row { display: flex; gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid rgba(148,163,184,.25); }
+.il-row > span { height: 38px; border-radius: 10px; background: linear-gradient(90deg, rgba(148,163,184,.16) 25%, rgba(148,163,184,.32) 50%, rgba(148,163,184,.16) 75%); background-size: 200% 100%; animation: il-shim 1.2s ease-in-out infinite; }
+@keyframes il-rot { to { transform: rotate(360deg); } }
+@keyframes il-shim { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Loading stage form dokumen lain (Invoice, Packing, Delivery, Return, Penerimaan): spinner + baris skeleton berkedip */
+.dv2-loading { padding: 28px 20px 8px; }
+.dv2-loading::after { content: ''; display: block; height: 108px; margin: 18px 0 0; border-radius: 12px;
+  background:
+    linear-gradient(rgba(148,163,184,.2), rgba(148,163,184,.2)) 0 0 / 100% 34px no-repeat,
+    linear-gradient(rgba(148,163,184,.2), rgba(148,163,184,.2)) 0 37px / 100% 34px no-repeat,
+    linear-gradient(rgba(148,163,184,.2), rgba(148,163,184,.2)) 0 74px / 100% 34px no-repeat;
+  animation: il-pulse 1.2s ease-in-out infinite; }
+@keyframes il-pulse { 50% { opacity: .45; } }

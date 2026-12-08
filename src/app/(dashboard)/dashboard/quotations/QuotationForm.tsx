@@ -1,4 +1,5 @@
 'use client';
+import ItemsLoading from '@/components/ui/ItemsLoading';
 import { useSearchParams } from 'next/navigation';
 import { todayLocal } from '@/lib/dates';
 
@@ -169,7 +170,7 @@ export default function QuotationForm({
             <a href="/dashboard/products/price-list" target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 8, fontWeight: 700, color: '#b45309', textDecoration: 'underline' }}>Buka Price List</a>
           </div>
         )}
-        {loadingBOQ && <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>Memuat item dari BOQ Project...</p>}
+        {loadingBOQ ? <ItemsLoading text="Memuat data BOQ Project..." /> : (
         <div className="fv2-scroll-x">
           <div style={{ minWidth: 700 }}>
             <div className="fv2-item-head">
@@ -196,6 +197,7 @@ export default function QuotationForm({
             ))}
           </div>
         </div>
+        )}
         {mode === 'manual' && (
           <button type="button" className="fv2-add-btn" onClick={addItem}>
             <i className="fi fi-rr-plus" /> Tambah Item
