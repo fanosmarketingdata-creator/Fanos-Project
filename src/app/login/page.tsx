@@ -36,12 +36,6 @@ export default function LoginPage() {
     return () => { mo.disconnect(); if (was) root.classList.add('dark'); };
   }, []);
 
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('reason') === 'midnight') {
-      setInfo('Sesi Anda berakhir pukul 00:00 WIB. Silakan masuk kembali.');
-    }
-  }, []);
-
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   async function handleLogin(e: React.FormEvent) {
