@@ -72,9 +72,6 @@ export default function ProjectClientFields({
               addLabel="Project Baru"
             />
           </div>
-          <button type="button" className="qa-link" onClick={() => setAddProject(true)}>
-            <i className="fi fi-rr-plus" /> Tambah project baru
-          </button>
         </div>
       </FvField>
       )}
@@ -93,9 +90,6 @@ export default function ProjectClientFields({
               addLabel="Client Baru"
             />
           </div>
-          <button type="button" className="qa-link" onClick={() => setAddClient(true)}>
-            <i className="fi fi-rr-plus" /> Tambah client baru
-          </button>
         </div>
       </FvField>
 

@@ -90,7 +90,7 @@ export default function MidnightGuard() {
     <>
       {left !== null && (
         <div role="alert" className={`${box} bottom-5 bg-amber-500 text-white`}>
-          <i className="fi fi-rr-clock mr-2" />Sesi berakhir pukul 00:00 WIB ({mm}:{ss} lagi). Simpan pekerjaan Anda.
+          <i className="fi fi-rr-clock mr-2" /><span>{`Sesi berakhir pukul 00:00 WIB (${mm}:${ss} lagi). Simpan pekerjaan Anda.`}</span>
         </div>
       )}
       {restored && <div role="status" className={`${box} top-5 bg-brand-500 text-white`}>{restored}</div>}
