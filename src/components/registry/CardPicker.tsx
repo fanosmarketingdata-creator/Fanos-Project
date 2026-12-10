@@ -73,7 +73,7 @@ function CardPickModal({
         )}
       </div>
       <div style={{ fontSize: 11.5, color: '#9ca3af', marginBottom: 8 }}>{`${list.length} data`}</div>
-      <div className="client-card-list" style={{ padding: 0 }}>
+      <div className={`client-card-list${items.some((i) => i.badge) ? " cl-wide-id" : ""}`} style={{ padding: 0 }}>
         {list.length === 0 && <div className="no-data-grid">Data tidak ditemukan</div>}
         {list.map((i) => (
           <div

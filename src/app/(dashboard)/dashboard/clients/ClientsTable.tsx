@@ -185,7 +185,7 @@ export default function ClientsTable({ initialClients, categories = [] }: { init
         />
       }
     >
-      <div className="product-grid-wrap">
+      <div className="product-grid-wrap cl-wide-id">
         <SortHeader main={sortCols[0]} idCol={sortCols[1]} cols={sortCols.slice(2)} sort={sort} onSort={toggle} />
         <div className="client-card-list">
           {paged.pageItems.length === 0 && <div className="no-data-grid">Belum terdapat data client</div>}

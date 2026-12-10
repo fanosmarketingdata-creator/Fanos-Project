@@ -1601,3 +1601,11 @@ html.dark .rm-table th:not(.paper *) { background-color: var(--d-surface-2, #121
   }
 html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74, 150, 205, .25) 0%, #4a96cd 18%, #4a96cd 82%, #70b4e2 100%); }
 @media print { .scroll-line { display: none; } }
+
+/* Kolom kode + badge status (Unverified / Inactive) cukup lebar agar tidak terpotong "..." */
+@media (min-width: 901px) {
+  .cl-wide-id .sort-id, .cl-wide-id .client-card-id { flex: 0 0 190px; }
+}
+
+/* Tombol pemilih (Project / Client / Produk) di dalam form: ukuran sama dengan kolom input (mis. tanggal) */
+.fv2-field .pp-trigger { padding: 10px 13px; border-width: 1.5px; border-radius: var(--radius-md); box-sizing: border-box; min-height: 47.5px; font-size: var(--fs-base-plus); }
