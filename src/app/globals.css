@@ -162,10 +162,10 @@
   font-weight: 600;
   letter-spacing: 0.5px;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.45);
   margin-top: 5px;
 }
-.login-btn:hover { background: linear-gradient(135deg, var(--c-accent-strong), #1e40af); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4); }
+.login-btn:hover { background: linear-gradient(135deg, var(--c-accent-strong), #1e40af); transform: translateY(-1px); box-shadow: 0 0 12px 0 rgba(37, 99, 235, 0.55); }
 .login-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
 .login-info {
   margin-bottom: 20px;
@@ -903,7 +903,7 @@ html[data-dock='bottom'] .ai-card.ai-leave { animation-name: ai-fall-top; }
 .login-card .login-required input.warning + label,
 .login-card .login-required .warning-text { color: #fecaca !important; }
 .login-card .login-info { background: rgba(255, 255, 255, .18); color: var(--c-white); border-color: rgba(255, 255, 255, .3); }
-.login-card .login-btn { box-shadow: 0 10px 26px -8px rgba(37, 99, 235, .7), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.login-card .login-btn { box-shadow: 0 0 10px 0 rgba(37, 99, 235, .45), inset 0 1px 0 rgba(255, 255, 255, .3); }
 .login-card button[type='button']:not(.toggle-eye) { color: var(--c-white); }
 .login-card input:-webkit-autofill { -webkit-text-fill-color: var(--c-white); transition: background-color 9999s ease-out; }
 .wx-ui { bottom: 14px; }

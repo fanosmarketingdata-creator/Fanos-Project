@@ -3787,3 +3787,16 @@ html:not(.dark) body main .sort-header .sort-th.active .sort-ind { color: #2563e
 html.dark .group\/nav,
 html.dark .group\/nav i,
 html.dark .group\/nav span { color: #fff; }
+
+/* Login (dark): teks isian otomatis browser (suggestion / autofill) tetap putih & terlihat */
+html.dark .login-card input:-webkit-autofill,
+html.dark .login-card input:-webkit-autofill:hover,
+html.dark .login-card input:-webkit-autofill:focus,
+html.dark .login-card input:autofill,
+html.dark .login-required input:-webkit-autofill,
+html.dark .login-required input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff !important;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px #151a26 inset !important;
+  transition: background-color 9999s ease-out;
+}
