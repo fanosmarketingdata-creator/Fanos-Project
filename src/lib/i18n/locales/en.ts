@@ -1355,4 +1355,8 @@ export const ID_EN: Record<string, string> = {
   'No. SO': 'SO No.',
   'Draf form sebelum sesi berakhir telah dipulihkan. Mohon periksa kembali sebelum menyimpan.': 'Your form draft from before the session ended has been restored. Please review it before saving.',
   'Draf sebelumnya tidak bisa dipulihkan otomatis karena susunan form berbeda.': 'The previous draft could not be restored automatically because the form layout is different.',
+  'Pilih BOQ Project...': 'Select BOQ Project...',
+  'Pilih BOQ Project': 'Select BOQ Project',
+  'Cari nama atau kode BOQ Project...': 'Search BOQ Project name or code...',
+  'Berhasil keluar': 'Signed out successfully',
 };

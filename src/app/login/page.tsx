@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FigmaCursor from '@/components/FigmaCursor';
 import UpdateAnnouncementModal from '@/components/UpdateAnnouncementModal';
@@ -26,15 +26,7 @@ export default function LoginPage() {
   const [passSt, setPassSt] = useState<'' | 'ok' | 'bad'>('');
   const [info, setInfo] = useState('');
 
-  // Halaman login selalu tampil terang (tanpa dark mode); tema pengguna dipulihkan saat keluar.
-  useEffect(() => {
-    const root = document.documentElement;
-    const was = root.classList.contains('dark');
-    root.classList.remove('dark');
-    const mo = new MutationObserver(() => { if (root.classList.contains('dark')) root.classList.remove('dark'); });
-    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => { mo.disconnect(); if (was) root.classList.add('dark'); };
-  }, []);
+  // Tema login mengikuti pengaturan pengguna di dashboard (tersimpan di browser; bawaan terang). Tidak ada tombol ganti mode di sini.
 
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

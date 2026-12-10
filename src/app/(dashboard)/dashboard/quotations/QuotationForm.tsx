@@ -1,4 +1,5 @@
 'use client';
+import { CardPickButton } from '@/components/registry/CardPicker';
 import ItemsLoading from '@/components/ui/ItemsLoading';
 import { useSearchParams } from 'next/navigation';
 import { todayLocal } from '@/lib/dates';
@@ -20,7 +21,7 @@ import type { DiscountLine, ChargeLine } from '@/lib/discount-charge';
 import { saveQuotation, getBOQItemsForQuote, type QuotationInput, type QuoteItemInput } from './actions';
 
 export type ClientOption = { id: string; project_name: string };
-export type BOQOption = { id: string; project_name: string };
+export type BOQOption = { id: string; project_name: string; doc_no?: string; boq_date?: string; status?: string; client_name?: string };
 
 function emptyItem(): QuoteItemInput {
   return { product_id: null, sku: '', qty: 1, uom: 'Pcs', unit_price: 0, description: '' };
@@ -140,11 +141,17 @@ export default function QuotationForm({
           </FvField>
           {mode === 'boq' && !initial?.id ? (
             <FvField label="BOQ Project" required>
-              <SearchSelect
+              <CardPickButton
+                items={boqProjects.map((b) => ({
+                  id: b.id, title: b.project_name, idText: b.doc_no || '',
+                  meta: [{ label: 'Client', value: b.client_name || '' }, { label: 'Tanggal', value: b.boq_date || '' }, { label: 'Status', value: b.status || '' }],
+                }))}
                 value={boqProjectId}
-                onChange={(v) => handlePickBOQ(v)}
-                options={boqProjects.map((b) => ({ value: b.id, label: b.project_name }))}
-                placeholder="Cari BOQ Project..."
+                placeholder="Pilih BOQ Project..."
+                title="Pilih BOQ Project"
+                icon="fi fi-rr-briefcase"
+                searchPlaceholder="Cari nama atau kode BOQ Project..."
+                onSelect={(v) => handlePickBOQ(v)}
               />
             </FvField>
           ) : (

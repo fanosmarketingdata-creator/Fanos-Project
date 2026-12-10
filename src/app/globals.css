@@ -1066,3 +1066,12 @@ html.dark .tt-body { box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .7), 0 0 0 1px r
 /* Umpan balik instan saat menutup form dokumen */
 .leave-overlay { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 600; color: #3883b5; background: rgba(255,255,255,.55); backdrop-filter: blur(3px); animation: sc-fade .15s ease both; }
 html.dark .leave-overlay { background: rgba(8,12,20,.55); color: #8ec5ee; }
+
+/* Overlay keluar: lingkaran biru berisi spinner + status, sama seperti proses masuk */
+.lo-circle { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(180deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px -8px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.3); animation: lo-pop .35s cubic-bezier(.22,1,.36,1) both; }
+.lo-circle > span { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: login-spin .8s linear infinite; }
+.lo-status { margin-top: 18px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-base-plus, 14px); color: var(--c-heading); animation: lo-in .3s ease both; }
+.lo-status .ok { color: #22c55e; font-size: 18px; line-height: 1; display: inline-flex; }
+@keyframes lo-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lo-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+html.dark .lo-status { color: #fff; }

@@ -289,6 +289,7 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
         const r0 = tag.getBoundingClientRect();
         const prev = txt.textContent || '';
         tag.style.transition = 'none';
+        txt.style.width = '';
         tag.style.width = 'max-content';
         tag.style.height = 'auto';
         tag.classList.toggle('fc-tip', text !== null);
@@ -301,6 +302,8 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
         tag.classList.add('fc-morphing');
         tag.style.width = `${r1.width}px`;
         tag.style.height = `${r1.height}px`;
+        // Kunci lebar kotak teks = lebar akhir, agar teks tidak terlipat (terpotong ke bawah) selama tag memanjang.
+        txt.style.width = `${Math.max(0, r1.width - 14)}px`;
         tagW = r1.width;
         tagH = r1.height;
         morphing = true;
@@ -317,6 +320,7 @@ export default function FigmaCursor({ name = 'you', colour = COLOUR }: { name?: 
         morphTimer = window.setTimeout(() => {
           tag.style.width = '';
           tag.style.height = '';
+          txt.style.width = '';
           tag.classList.remove('fc-morphing');
           morphing = false;
           placeTag();
