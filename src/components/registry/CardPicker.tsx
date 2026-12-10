@@ -85,13 +85,13 @@ function CardPickModal({
             onKeyDown={(e) => e.key === 'Enter' && !i.disabled && onPick(i.id)}
             style={{ cursor: i.disabled ? 'not-allowed' : 'pointer', opacity: i.disabled ? 0.5 : 1, ...(i.id === selectedId ? { outline: '2px solid #2563eb' } : {}) }}
           >
-            {i.idText !== undefined && <div className="client-card-id">{i.badge && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{i.badge}</span>}<span>{i.idText || '-'}</span></div>}
+            {i.idText !== undefined && <div className="client-card-id"><span style={{ flex: '0 0 62px' }}>{i.idText || '-'}</span>{i.badge && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600" style={{ flex: 'none' }}>{i.badge}</span>}</div>}
             <div className="client-card-avatar">{i.title.trim().charAt(0).toUpperCase() || '?'}</div>
             <div className="client-card-main has-id">
               <div className="name">{i.title}</div>
               <div className="sub">{i.idText || '-'}</div>
             </div>
-            <div className="client-card-meta">
+            <div className={`client-card-meta cp-meta-${(i.meta ?? []).length}`}>
               {(i.meta ?? []).map((m) => (
                 <div className="item" key={m.label}><div className="lbl">{m.label}</div><div className="val">{m.value || '-'}</div></div>
               ))}

@@ -191,7 +191,7 @@ export default function ClientsTable({ initialClients, categories = [] }: { init
           {paged.pageItems.length === 0 && <div className="no-data-grid">Belum terdapat data client</div>}
           {paged.pageItems.map((c) => (
             <div key={c.id} className="client-card" onClick={() => setDetail(c)}>
-              <div className="client-card-id"><StatusBadge status={c.status} /><span>{c.client_no || '-'}</span></div>
+              <div className="client-card-id"><span style={{ flex: '0 0 62px' }}>{c.client_no || '-'}</span><StatusBadge status={c.status} /></div>
               <div className="client-card-avatar">{c.company.trim().charAt(0).toUpperCase() || '?'}</div>
               <div className="client-card-main has-id">
                 <div className="name" style={{ display: 'flex', alignItems: 'center', gap: 7 }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.company}</span></div>

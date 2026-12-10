@@ -1604,8 +1604,13 @@ html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74,
 
 /* Kolom kode + badge status (Unverified / Inactive) cukup lebar agar tidak terpotong "..." */
 @media (min-width: 901px) {
-  .cl-wide-id .sort-id, .cl-wide-id .client-card-id { flex: 0 0 190px; }
+  .cl-wide-id .sort-id, .cl-wide-id .client-card-id { flex: 0 0 160px; }
 }
 
 /* Tombol pemilih (Project / Client / Produk) di dalam form: ukuran sama dengan kolom input (mis. tanggal) */
 .fv2-field .pp-trigger { padding: 10px 13px; border-width: 1.5px; border-radius: var(--radius-md); box-sizing: border-box; min-height: 47.5px; font-size: var(--fs-base-plus); }
+
+/* Pop up pemilih: bila kolom info hanya 3 (Client), lebarkan agar sisi kanan tidak kosong & telp/email tidak terpotong */
+@media (min-width: 901px) {
+  .client-card-list .client-card-meta.cp-meta-3 { grid-template-columns: 1.3fr 1.3fr 1.4fr; }
+}
