@@ -31,7 +31,6 @@ export default function DetailShell({
   };
   return (
     <>
-    {leaving && <div className="leave-overlay" role="status" aria-live="polite"><span className="il-spin" /> Menutup...</div>}
     <FullModal
       title={title}
       icon={icon}

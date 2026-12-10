@@ -35,7 +35,6 @@ export default function DocFormShell({
   };
   return (
     <>
-    {leaving && <div className="leave-overlay" role="status" aria-live="polite"><span className="il-spin" /> Menutup form...</div>}
     <FullModal
       title={title}
       icon={icon}
