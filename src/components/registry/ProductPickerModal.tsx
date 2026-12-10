@@ -122,7 +122,7 @@ function ProductPickerModal({
             </div>
             <div className="product-card-body">
               <span className="product-card-sku">{p.sku}</span>
-              <div className="product-card-brand">{p.name}</div>
+              <div className="product-card-brand" data-tt={p.name}>{p.name}</div>
               <div className="product-card-type">{[p.brand, p.category].filter(Boolean).join(' · ') || '-'}</div>
               <div className="product-card-price">
                 {showPrice && (

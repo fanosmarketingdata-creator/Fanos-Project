@@ -129,7 +129,7 @@ export default function PriceListTable({ initialRows }: { initialRows: PriceRow[
             <div key={p.id} className="product-card">
               <div className="product-card-image" onClick={() => setDetail(p)}><Thumb url={p.image_url} alt={p.sku ?? ''} /></div>
               <div className="product-card-body" onClick={() => setDetail(p)}>
-                <div className="product-card-brand">{p.name}</div>
+                <div className="product-card-brand" data-tt={p.name}>{p.name}</div>
                 <div className="product-card-price">
                   <span className="selling">{rupiah(p.price)}</span>
                   <span className="uom">{p.uom || 'Pcs'}</span>

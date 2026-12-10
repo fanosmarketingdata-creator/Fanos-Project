@@ -232,7 +232,7 @@ export default function ProductsTable({ initialProducts, brands, categories: PRO
               </div>
               <div className="product-card-body" onClick={() => setDetail(p)}>
                 <span className="product-card-sku">{p.sku}</span>
-                <div className="product-card-brand">{p.name}</div>
+                <div className="product-card-brand" data-tt={p.name}>{p.name}</div>
                 <div className="product-card-type">{[p.category, p.subcategory].filter(Boolean).join(' · ') || '-'}</div>
                 <div className="product-card-spec">
                   {[p.wattage && `${p.wattage}W`, p.cct && `${p.cct}K`, p.ip_rating].filter(Boolean).join(' · ') || ' '}
