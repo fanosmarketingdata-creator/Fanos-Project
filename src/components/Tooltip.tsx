@@ -61,7 +61,21 @@ export default function Tooltip() {
           el = ic;
         }
       }
+      // Teks daftar (kode, nama, kolom) yang terpotong "..." otomatis diberi tooltip berisi teks lengkap.
+      if (!el) {
+        const tr = t.closest('.client-card-main .name, .client-card-main .sub, .client-card-id, .client-card-meta .item .val') as HTMLElement | null;
+        if (tr) {
+          const target = (tr.closest('.client-card-id') as HTMLElement | null) ?? tr;
+          if (target.scrollWidth > target.clientWidth + 1) {
+            target.setAttribute('data-tt', (target.textContent || '').trim());
+            target.setAttribute('data-tt-ellipsis', '');
+            el = target;
+          }
+        }
+      }
       if (!el) { if (cur) hide(); return; }
+      // Elemen bertanda data-tt-ellipsis hanya diberi tooltip bila teksnya benar-benar terpotong (...).
+      if (el.hasAttribute('data-tt-ellipsis') && el.scrollWidth <= el.clientWidth + 1) { if (cur) hide(); return; }
       if (el === cur) return;
       const native = el.getAttribute('title');
       if (native !== null) {
