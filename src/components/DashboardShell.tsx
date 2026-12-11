@@ -390,21 +390,18 @@ export default function DashboardShell({
   }, [mobileOpen]);
 
   const [loggingOut, setLoggingOut] = useState(false);
-  const [logoutDone, setLogoutDone] = useState(false);
 
   async function handleLogout() {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
       await supabase.auth.signOut();
-      setLogoutDone(true);
-      await new Promise((r) => setTimeout(r, 700));
+      try { sessionStorage.setItem('fanos_signed_out', '1'); } catch {}
       // Overlay tetap tampil sampai halaman login terbuka.
       router.replace('/login');
       router.refresh();
     } catch {
       setLoggingOut(false);
-      setLogoutDone(false);
     }
   }
 
@@ -413,10 +410,7 @@ export default function DashboardShell({
       {loggingOut && (
         <div className="login-overlay print:hidden" role="status" aria-live="polite">
           <div className="lo-circle"><span /></div>
-          <div className="lo-status" key={logoutDone ? 'done' : 'wait'}>
-            {logoutDone ? <i className="fi fi-rr-check-circle ok" /> : null}
-            {logoutDone ? 'Berhasil keluar' : 'Keluar...'}
-          </div>
+          <div className="lo-status"><span className="login-status-dots" aria-hidden="true"><b /><b /><b /></span>Keluar...</div>
         </div>
       )}
       <NumberInputFix />

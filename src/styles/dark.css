@@ -3800,3 +3800,7 @@ html.dark .login-required input:-webkit-autofill:focus {
   box-shadow: 0 0 0 1000px #151a26 inset !important;
   transition: background-color 9999s ease-out;
 }
+
+/* Login (dark): border hijau/merah tetap tampil saat isian berasal dari suggestion/autofill browser */
+html.dark .login-card .login-required input.valid, html.dark .login-card .login-required input.valid:-webkit-autofill { border-color: #4ade80 !important; }
+html.dark .login-card .login-required input.warning, html.dark .login-card .login-required input.warning:-webkit-autofill { border-color: #f87171 !important; }

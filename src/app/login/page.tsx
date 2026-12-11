@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FigmaCursor from '@/components/FigmaCursor';
 import UpdateAnnouncementModal from '@/components/UpdateAnnouncementModal';
@@ -27,6 +27,16 @@ export default function LoginPage() {
   const [info, setInfo] = useState('');
 
   // Tema login mengikuti pengaturan pengguna di dashboard (tersimpan di browser; bawaan terang). Tidak ada tombol ganti mode di sini.
+
+  // Setelah logout dari dashboard: tampilkan "Berhasil keluar" sebentar di halaman login.
+  useEffect(() => {
+    let out = false;
+    try { out = sessionStorage.getItem('fanos_signed_out') === '1'; sessionStorage.removeItem('fanos_signed_out'); } catch {}
+    if (!out) return;
+    setPhase('Berhasil keluar');
+    const t = setTimeout(() => setPhase((p) => (p === 'Berhasil keluar' ? '' : p)), 3500);
+    return () => clearTimeout(t);
+  }, []);
 
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -123,7 +133,7 @@ export default function LoginPage() {
                 id="email"
                 placeholder=" "
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); setEmailSt(''); setEmailErr(''); }}
+                onChange={(e) => { if (e.target.value === email) return; setEmail(e.target.value); setEmailSt(''); setEmailErr(''); }}
                 className={emailSt === 'ok' ? 'valid' : emailSt === 'bad' ? 'warning' : ''}
                 autoComplete="username"
                 autoFocus
@@ -161,7 +171,7 @@ export default function LoginPage() {
             <div className={`login-status${phase ? ' show' : ''}`} role="status" aria-live="polite">
               {phase && (
                 <span key={phase} className="login-status-item">
-                  {phase.endsWith('benar') ? <i className="fi fi-rr-check-circle ok" /> : <span className="login-status-dots" aria-hidden="true"><b /><b /><b /></span>}
+                  {(phase.endsWith('benar') || phase === 'Berhasil keluar') ? <i className="fi fi-rr-check-circle ok" /> : <span className="login-status-dots" aria-hidden="true"><b /><b /><b /></span>}
                   {phase}
                 </span>
               )}
