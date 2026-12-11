@@ -183,22 +183,28 @@ export default function RolesTable({ initialRows }: { initialRows: RoleRow[] }) 
                   <div className="flex justify-end gap-1.5">
                     <button
                       onClick={() => openPerms(r)}
-                      className="rounded-lg bg-violet-50 px-2.5 py-1.5 text-xs font-medium text-violet-600 hover:bg-violet-100"
+                      title="Hak Akses"
+                      aria-label="Hak Akses"
+                      className="rounded-lg bg-violet-50 flex h-8 w-8 items-center justify-center text-[14px] text-violet-600 hover:bg-violet-100"
                     >
-                      Hak Akses
+                      <i className="fi fi-rr-shield-check leading-none" />
                     </button>
                     <button
                       onClick={() => openEdit(r)}
-                      className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100"
+                      title="Edit"
+                      aria-label="Edit"
+                      className="rounded-lg bg-blue-50 flex h-8 w-8 items-center justify-center text-[14px] text-blue-600 hover:bg-blue-100"
                     >
-                      Edit
+                      <i className="fi fi-rr-pencil leading-none" />
                     </button>
                     {r.name !== PROTECTED_ROLE && (
                       <button
                         onClick={() => setDeleteTarget(r)}
-                        className="rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
+                        title="Hapus"
+                        aria-label="Hapus"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-[14px] text-red-600 hover:bg-red-100"
                       >
-                        Hapus
+                        <i className="fi fi-rr-trash leading-none" />
                       </button>
                     )}
                   </div>

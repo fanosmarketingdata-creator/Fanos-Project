@@ -11,14 +11,14 @@ import { setLang, type Lang } from '@/lib/i18n/lang';
 import FigmaCursor from '@/components/FigmaCursor';
 import NumberInputFix from '@/components/NumberInputFix';
 import PushPrompt from '@/components/PushPrompt';
-import { NAV_GROUPS, ALL_MENU_KEYS, navLabel, flatItems, filterGroups, type NavItem } from '@/lib/menu';
+import { NAV_GROUPS, ALL_MENU_KEYS, navLabel, flatItems, filterGroups, type NavItem, type NavGroup } from '@/lib/menu';
 import ThemeToggle from '@/components/ThemeToggle';
 import PresenceWidget from '@/components/PresenceWidget';
 import MaintenanceNotice from '@/components/MaintenanceNotice';
 import AuditBell from '@/components/AuditBell';
 import ResponsiveTables from '@/components/ResponsiveTables';
 import ProfileModal, { type MyProfile } from '@/components/ProfileModal';
-import { NAV_POS_KEY, NAV_POS_OPTIONS, isNavPos, cornerPopClass, groupPopClass, flyoutPopClass, type NavPos } from '@/lib/nav-pos';
+import { NAV_POS_KEY, NAV_POS_OPTIONS, isNavPos, cornerPopClass, groupPopClass, groupCornerPopClass, flyoutPopClass, type NavPos } from '@/lib/nav-pos';
 
 type Profile = {
   id: string;
@@ -101,10 +101,10 @@ function Flyout({ item, pathname, pos }: { item: NavItem; pathname: string | nul
   );
 }
 
-function GroupPop({ pos, children }: { pos: NavPos; children: React.ReactNode }) {
+function GroupPop({ pos, children, corner = false }: { pos: NavPos; children: React.ReactNode; corner?: boolean }) {
   const ref = useClamp<HTMLDivElement>(true);
   return (
-    <div ref={ref} role="menu" className={`nav-pop absolute ${groupPopClass(pos)} z-[600] min-w-[200px]`} data-pos={pos}>
+    <div ref={ref} role="menu" className={`nav-pop absolute ${corner ? groupCornerPopClass(pos) : groupPopClass(pos)} z-[600] min-w-[200px]`} data-pos={pos}>
       {children}
     </div>
   );
@@ -307,6 +307,9 @@ export default function DashboardShell({
     isSuperuser ? NAV_GROUPS : NAV_GROUPS.filter((g) => !g.superuserOnly),
     isSuperuser ? null : allowedMenus
   );
+  // Menu Superuser dipindah ke kelompok notifikasi & profil (semua posisi bar).
+  const navGroups = visibleGroups.filter((g) => !g.superuserOnly);
+  const suGroup = visibleGroups.find((g) => g.superuserOnly) ?? null;
 
 
   // Posisi bar menu: dipilih di menu profil, disimpan per browser. Layar < lg selalu memakai bar atas.
@@ -405,6 +408,81 @@ export default function DashboardShell({
     }
   }
 
+  const renderGroup = (group: NavGroup, corner = false) => {
+            const groupActive = flatItems(group.items).some((it) => isActive(pathname, it.href));
+            const btnClass = `group/nav inline-flex shrink-0 items-center gap-1.5 lg:gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-[12px] font-semibold transition-colors duration-150 xl:px-3 ${vertical ? 'lg:w-full lg:flex-col lg:gap-1 lg:whitespace-normal lg:rounded-lg lg:px-0.5 lg:py-1.5 lg:text-center lg:text-[9.5px] lg:leading-[1.1]' : ''} ${
+              groupActive
+                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/30'
+                : openId === group.id
+                  ? 'bg-brand-50 text-brand-500'
+                  : 'text-slate-600 hover:bg-brand-50 hover:text-brand-500'
+            }`;
+
+            if (group.direct) {
+              return (
+                <Link key={group.id} href={group.items[0].href} className={btnClass} {...(vertical ? { 'data-tt': nl(group.label), 'aria-label': nl(group.label) } : {})}>
+                  <i className={`${group.icon} hidden ${vertical ? 'lg:text-[16px]' : 'text-[12px]'} leading-none transition-transform duration-200 group-hover/nav:scale-110 lg:inline`} />
+                  <span>{nl(group.label)}</span>
+                </Link>
+              );
+            }
+
+            const open = openId === group.id;
+            return (
+              <div
+                key={group.id}
+                className={`relative shrink-0 ${corner ? 'su-corner' : ''} ${vertical && !corner ? 'lg:w-full' : ''}`}
+                onMouseEnter={() => canHover() && openMenu(group.id)}
+                onMouseLeave={() => canHover() && scheduleClose()}
+              >
+                <button
+                  type="button"
+                  className={btnClass}
+                  {...(corner ? { 'data-tt': nl(group.label), 'aria-label': nl(group.label) } : {})}
+                  aria-haspopup="menu"
+                  aria-expanded={open}
+                  // Layar sentuh: tap membuka/menutup. Mouse: sudah terbuka oleh hover.
+                  onClick={() => (canHover() ? openMenu(group.id) : open ? setOpenId(null) : openMenu(group.id))}
+                  onKeyDown={(e) => e.key === 'Escape' && setOpenId(null)}
+                >
+                  <i className={`${group.icon} hidden ${vertical ? 'lg:text-[16px]' : 'text-[12px]'} leading-none transition-transform duration-200 group-hover/nav:scale-110 lg:inline`} />
+                  <span className={vertical ? 'text-center' : ''}>{nl(group.label)}</span>
+                  {vertical ? null : (
+                    <i className={`fi ${navPos === 'bottom' ? 'fi-rr-angle-small-up' : 'fi-rr-angle-small-down'} hidden text-[10px] leading-none transition-transform xl:inline ${open ? 'rotate-180' : ''}`} />
+                  )}
+                </button>
+
+                {open && (
+                  <GroupPop pos={navPos} corner={corner}>
+                    <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xl">
+                      {vertical && <div className="nav-pop-title">{nl(group.label)}</div>}
+                      {group.items.map((item) => {
+                        if (item.children) return <Flyout key={item.href} item={item} pathname={pathname} pos={navPos} />;
+                        const active = isActive(pathname, item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition ${
+                              active
+                                ? "relative font-semibold text-brand-600 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-brand-500 before:content-['']"
+                                : 'text-slate-600 hover:bg-brand-50 hover:text-brand-500'
+                            }`}
+                          >
+                            <i className={`${item.icon} w-4 text-center text-[13px] leading-none`} />
+                            <span>{nl(item.label)}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </GroupPop>
+                )}
+              </div>
+            );
+  };
+
+
   return (
     <div className={`app-shell flex min-h-screen flex-col bg-[#f6f8fc] print:block print:bg-white ${navPos === 'left' ? 'lg:flex-row' : navPos === 'right' ? 'lg:flex-row-reverse' : ''}`}>
       {loggingOut && (
@@ -452,79 +530,7 @@ export default function DashboardShell({
 
         <nav className={`hdr-nav hidden min-w-0 flex-1 flex-nowrap items-center gap-0.5 lg:flex ${vertical ? 'lg:mt-2 lg:w-full lg:flex-col lg:items-stretch lg:gap-0.5' : 'lg:justify-center'}`}>
 
-          {visibleGroups.map((group) => {
-            const groupActive = flatItems(group.items).some((it) => isActive(pathname, it.href));
-            const btnClass = `group/nav inline-flex shrink-0 items-center gap-1.5 lg:gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-[12px] font-semibold transition-colors duration-150 xl:px-3 ${vertical ? 'lg:w-full lg:flex-col lg:gap-1 lg:whitespace-normal lg:rounded-lg lg:px-0.5 lg:py-1.5 lg:text-center lg:text-[9.5px] lg:leading-[1.1]' : ''} ${
-              groupActive
-                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/30'
-                : openId === group.id
-                  ? 'bg-brand-50 text-brand-500'
-                  : 'text-slate-600 hover:bg-brand-50 hover:text-brand-500'
-            }`;
-
-            if (group.direct) {
-              return (
-                <Link key={group.id} href={group.items[0].href} className={btnClass} {...(vertical ? { 'data-tt': nl(group.label), 'aria-label': nl(group.label) } : {})}>
-                  <i className={`${group.icon} hidden ${vertical ? 'lg:text-[16px]' : 'text-[12px]'} leading-none transition-transform duration-200 group-hover/nav:scale-110 lg:inline`} />
-                  <span>{nl(group.label)}</span>
-                </Link>
-              );
-            }
-
-            const open = openId === group.id;
-            return (
-              <div
-                key={group.id}
-                className={`relative shrink-0 ${vertical ? 'lg:w-full' : ''}`}
-                onMouseEnter={() => canHover() && openMenu(group.id)}
-                onMouseLeave={() => canHover() && scheduleClose()}
-              >
-                <button
-                  type="button"
-                  className={btnClass}
-                 
-                  aria-haspopup="menu"
-                  aria-expanded={open}
-                  // Layar sentuh: tap membuka/menutup. Mouse: sudah terbuka oleh hover.
-                  onClick={() => (canHover() ? openMenu(group.id) : open ? setOpenId(null) : openMenu(group.id))}
-                  onKeyDown={(e) => e.key === 'Escape' && setOpenId(null)}
-                >
-                  <i className={`${group.icon} hidden ${vertical ? 'lg:text-[16px]' : 'text-[12px]'} leading-none transition-transform duration-200 group-hover/nav:scale-110 lg:inline`} />
-                  <span className={vertical ? 'text-center' : ''}>{nl(group.label)}</span>
-                  {vertical ? null : (
-                    <i className={`fi ${navPos === 'bottom' ? 'fi-rr-angle-small-up' : 'fi-rr-angle-small-down'} hidden text-[10px] leading-none transition-transform xl:inline ${open ? 'rotate-180' : ''}`} />
-                  )}
-                </button>
-
-                {open && (
-                  <GroupPop pos={navPos}>
-                    <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xl">
-                      {vertical && <div className="nav-pop-title">{nl(group.label)}</div>}
-                      {group.items.map((item) => {
-                        if (item.children) return <Flyout key={item.href} item={item} pathname={pathname} pos={navPos} />;
-                        const active = isActive(pathname, item.href);
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            role="menuitem"
-                            className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition ${
-                              active
-                                ? "relative font-semibold text-brand-600 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-brand-500 before:content-['']"
-                                : 'text-slate-600 hover:bg-brand-50 hover:text-brand-500'
-                            }`}
-                          >
-                            <i className={`${item.icon} w-4 text-center text-[13px] leading-none`} />
-                            <span>{nl(item.label)}</span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </GroupPop>
-                )}
-              </div>
-            );
-          })}
+          {navGroups.map((g) => renderGroup(g))}
         </nav>
 
         <div className="flex-1 lg:hidden" />
@@ -537,6 +543,7 @@ export default function DashboardShell({
         )}
 
         <div className={`flex shrink-0 items-center gap-2 border-l border-slate-200 pl-3 ${vertical ? 'lg:w-full lg:flex-col lg:justify-center lg:gap-3 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-3' : ''}`}>
+          {suGroup && renderGroup(suGroup, true)}
           <AuditBell meId={profile.id} isSuperuser={isSuperuser} popClass={cornerPopClass(navPos)} />
           <UserMenu profile={profile} onLogout={handleLogout} navPos={navPos} onNavPos={setNavPos} />
         </div>

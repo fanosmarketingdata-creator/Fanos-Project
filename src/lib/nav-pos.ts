@@ -28,6 +28,15 @@ export function groupPopClass(pos: NavPos): string {
     default: return 'left-0 top-full pt-3.5';
   }
 }
+// Panel grup yang diletakkan di area notifikasi/profil (menu Superuser): sejajar dasar rail / rata kanan bar.
+export function groupCornerPopClass(pos: NavPos): string {
+  switch (pos) {
+    case 'bottom': return 'right-0 bottom-full pb-3.5';
+    case 'left': return 'left-full bottom-0 pl-3.5';
+    case 'right': return 'right-full bottom-0 pr-3.5';
+    default: return 'right-0 top-full pt-3.5';
+  }
+}
 // Submenu (flyout) di dalam panel grup.
 export function flyoutPopClass(pos: NavPos): string {
   const side = pos === 'right' ? 'right-full pr-3.5' : 'left-full pl-3.5';
