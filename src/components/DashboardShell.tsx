@@ -464,7 +464,7 @@ export default function DashboardShell({
 
             if (group.direct) {
               return (
-                <Link key={group.id} href={group.items[0].href} className={btnClass}>
+                <Link key={group.id} href={group.items[0].href} className={btnClass} {...(vertical ? { 'data-tt': nl(group.label), 'aria-label': nl(group.label) } : {})}>
                   <i className={`${group.icon} hidden ${vertical ? 'lg:text-[16px]' : 'text-[12px]'} leading-none transition-transform duration-200 group-hover/nav:scale-110 lg:inline`} />
                   <span>{nl(group.label)}</span>
                 </Link>
@@ -499,6 +499,7 @@ export default function DashboardShell({
                 {open && (
                   <GroupPop pos={navPos}>
                     <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xl">
+                      {vertical && <div className="nav-pop-title">{nl(group.label)}</div>}
                       {group.items.map((item) => {
                         if (item.children) return <Flyout key={item.href} item={item} pathname={pathname} pos={navPos} />;
                         const active = isActive(pathname, item.href);

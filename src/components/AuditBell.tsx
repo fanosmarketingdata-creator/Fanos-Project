@@ -31,6 +31,8 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
   const ref = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const [mobile, setMobile] = useState(false);
+  const [readIds, setReadIds] = useState<string[]>([]);
+  const [prev, setPrev] = useState<{ l: Feed; x: number; y: number; right: boolean } | null>(null);
 
   // Layar kecil: panel tampil penuh 1 halaman (dengan tombol X), bukan dropdown yang terpotong.
   useEffect(() => {
@@ -44,7 +46,20 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
   useEffect(() => {
     setMounted(true);
     try { setSeen(Number(localStorage.getItem(SEEN_KEY)) || 0); } catch { /* abaikan */ }
+    try { setReadIds(JSON.parse(localStorage.getItem('fanos-audit-read') || '[]')); } catch { /* abaikan */ }
   }, []);
+
+  function hoverItem(l: Feed, e: React.MouseEvent<HTMLDivElement>) {
+    if (!readIds.includes(l.id)) {
+      const next = [...readIds, l.id].slice(-200);
+      setReadIds(next);
+      try { localStorage.setItem('fanos-audit-read', JSON.stringify(next)); } catch { /* abaikan */ }
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    const pr = popRef.current?.getBoundingClientRect();
+    const right = !pr || pr.right + 280 < window.innerWidth;
+    setPrev({ l, right, x: right ? (pr ? pr.right + 8 : r.right + 8) : (pr ? pr.left - 8 : r.left - 8), y: Math.min(r.top, window.innerHeight - 190) });
+  }
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('activity_feed').select(FEED_COLUMNS).not('user_id', 'is', null).order('created_at', { ascending: false }).limit(15);
@@ -107,9 +122,25 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
     return () => { document.body.style.overflow = prev; };
   }, [open, mobile]);
 
-  const unread = logs.filter((l) => Date.parse(l.created_at) > seen && l.user_id !== meId).length;
+  const unread = logs.filter((l) => Date.parse(l.created_at) > seen && l.user_id !== meId && !readIds.includes(l.id)).length;
 
+  const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function hoverOpen() {
+    if (mobile) return;
+    if (closeT.current) { clearTimeout(closeT.current); closeT.current = null; }
+    setOpen(true);
+  }
+  function hoverClose() {
+    if (mobile) return;
+    if (closeT.current) clearTimeout(closeT.current);
+    closeT.current = setTimeout(() => {
+      closeT.current = null;
+      setOpen(false);
+      markRead();
+    }, 220);
+  }
   function toggle() {
+    if (!mobile) { hoverOpen(); return; }
     setOpen((o) => {
       if (o && logs[0]) {
         const t = Date.parse(logs[0].created_at);
@@ -127,14 +158,13 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
   }
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
       <button
         type="button"
         onClick={toggle}
-        aria-label={en ? 'Activity notifications' : 'Notifikasi aktivitas'}
-        title={en ? 'Activity log' : 'Log aktivitas'}
         className="relative flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-brand-500"
       >
+        <span className="sr-only">{en ? 'Activity notifications' : 'Notifikasi aktivitas'}</span>
         <i className="fi fi-rr-bell text-[15px] leading-none" />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white" data-no-i18n>
@@ -160,9 +190,9 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
             {logs.length === 0 && <div className="px-3 py-8 text-center text-[12px] text-slate-400">{en ? 'No activity yet' : 'Belum ada aktivitas'}</div>}
             {logs.map((l) => {
               const m = ACTION_META[l.action];
-              const isNew = Date.parse(l.created_at) > seen && l.user_id !== meId;
+              const isNew = Date.parse(l.created_at) > seen && l.user_id !== meId && !readIds.includes(l.id);
               return (
-                <div key={l.id} className="flex gap-2.5 rounded-lg px-2.5 py-2 hover:bg-slate-50">
+                <div key={l.id} onMouseEnter={(e) => hoverItem(l, e)} onMouseLeave={() => setPrev(null)} className="flex gap-2.5 rounded-lg px-2.5 py-2 hover:bg-slate-50">
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] text-white" style={{ background: m.color }}>
                     <i className={`${m.icon} leading-none`} />
                   </span>
@@ -225,6 +255,25 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
               {en ? 'View full audit log' : 'Lihat seluruh log audit'} →
             </Link>
           )}
+        </div>,
+        document.body
+      )}
+
+      {mounted && open && !mobile && prev && createPortal(
+        <div className="ab-prev" data-no-i18n style={{ position: 'fixed', top: prev.y, left: prev.x, transform: prev.right ? undefined : 'translateX(-100%)', width: 260, zIndex: 720, pointerEvents: 'none' }}>
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-[13px] font-bold uppercase text-white">{(prev.l.user_name || 'S').trim().charAt(0)}</span>
+            <div className="min-w-0">
+              <div className="truncate text-[13px] font-bold text-slate-800">{meId && prev.l.user_id === meId ? (en ? 'You' : 'Anda') : prev.l.user_name || 'System'}</div>
+              <div className="text-[11px] text-slate-500">{new Date(prev.l.created_at).toLocaleString(en ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</div>
+            </div>
+          </div>
+          <div className="mt-2.5 flex items-center gap-1.5 text-[12.5px] text-slate-700">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: ACTION_META[prev.l.action].color }} />
+            <span>{actionVerb(prev.l.action, en)} <b>{entityLabel(prev.l.table_name, en)}</b></span>
+          </div>
+          {recordText(prev.l) && <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-slate-800">{recordText(prev.l)}</div>}
+          <div className="mt-2 text-[10.5px] text-slate-400">{timeAgo(prev.l.created_at, en)}</div>
         </div>,
         document.body
       )}
