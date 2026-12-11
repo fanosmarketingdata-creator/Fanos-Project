@@ -1687,3 +1687,5 @@ header:is([data-nav-pos="top"],[data-nav-pos="bottom"]) .su-corner > button > i:
 
 /* Ganti posisi menu: tanpa animasi/transisi pada bar agar tidak terlihat "melompat" */
 header:is([data-nav-pos="left"],[data-nav-pos="right"]), header:is([data-nav-pos="left"],[data-nav-pos="right"]) * { transition-property: color, background-color, box-shadow, opacity !important; }
+html[data-nav-switch] header[data-nav-pos] { opacity: 0 !important; transition: none !important; }
+header[data-nav-pos] { transition: opacity .12s ease; }

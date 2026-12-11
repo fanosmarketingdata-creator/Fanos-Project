@@ -334,6 +334,10 @@ export default function DashboardShell({
     try { const v = localStorage.getItem(NAV_POS_KEY); if (isNavPos(v)) setNavPosState(v); } catch {}
   }, []);
   const setNavPos = (p: NavPos) => {
+    // Sembunyikan bar sebentar saat berpindah posisi agar frame perantara (ukuran lama/belum rapi) tidak terlihat.
+    const root = document.documentElement;
+    root.setAttribute('data-nav-switch', '1');
+    window.setTimeout(() => root.removeAttribute('data-nav-switch'), 140);
     setNavPosState(p);
     setOpenId(null);
     try { localStorage.setItem(NAV_POS_KEY, p); } catch {}
