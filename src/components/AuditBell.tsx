@@ -32,7 +32,6 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
   const popRef = useRef<HTMLDivElement>(null);
   const [mobile, setMobile] = useState(false);
   const [readIds, setReadIds] = useState<string[]>([]);
-  const [prev, setPrev] = useState<{ l: Feed; x: number; y: number; right: boolean } | null>(null);
 
   // Layar kecil: panel tampil penuh 1 halaman (dengan tombol X), bukan dropdown yang terpotong.
   useEffect(() => {
@@ -49,16 +48,12 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
     try { setReadIds(JSON.parse(localStorage.getItem('fanos-audit-read') || '[]')); } catch { /* abaikan */ }
   }, []);
 
-  function hoverItem(l: Feed, e: React.MouseEvent<HTMLDivElement>) {
+  function hoverItem(l: Feed) {
     if (!readIds.includes(l.id)) {
       const next = [...readIds, l.id].slice(-200);
       setReadIds(next);
       try { localStorage.setItem('fanos-audit-read', JSON.stringify(next)); } catch { /* abaikan */ }
     }
-    const r = e.currentTarget.getBoundingClientRect();
-    const pr = popRef.current?.getBoundingClientRect();
-    const right = !pr || pr.right + 280 < window.innerWidth;
-    setPrev({ l, right, x: right ? (pr ? pr.right + 8 : r.right + 8) : (pr ? pr.left - 8 : r.left - 8), y: Math.min(r.top, window.innerHeight - 190) });
   }
 
   const load = useCallback(async () => {
@@ -192,7 +187,7 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
               const m = ACTION_META[l.action];
               const isNew = Date.parse(l.created_at) > seen && l.user_id !== meId && !readIds.includes(l.id);
               return (
-                <div key={l.id} onMouseEnter={(e) => hoverItem(l, e)} onMouseLeave={() => setPrev(null)} className="flex gap-2.5 rounded-lg px-2.5 py-2 hover:bg-slate-50">
+                <div key={l.id} onMouseEnter={() => hoverItem(l)} className="flex gap-2.5 rounded-lg px-2.5 py-2 hover:bg-slate-50">
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] text-white" style={{ background: m.color }}>
                     <i className={`${m.icon} leading-none`} />
                   </span>
@@ -255,25 +250,6 @@ export default function AuditBell({ meId, isSuperuser = false, popClass }: { meI
               {en ? 'View full audit log' : 'Lihat seluruh log audit'} →
             </Link>
           )}
-        </div>,
-        document.body
-      )}
-
-      {mounted && open && !mobile && prev && createPortal(
-        <div className="ab-prev" data-no-i18n style={{ position: 'fixed', top: prev.y, left: prev.x, transform: prev.right ? undefined : 'translateX(-100%)', width: 260, zIndex: 720, pointerEvents: 'none' }}>
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-[13px] font-bold uppercase text-white">{(prev.l.user_name || 'S').trim().charAt(0)}</span>
-            <div className="min-w-0">
-              <div className="truncate text-[13px] font-bold text-slate-800">{meId && prev.l.user_id === meId ? (en ? 'You' : 'Anda') : prev.l.user_name || 'System'}</div>
-              <div className="text-[11px] text-slate-500">{new Date(prev.l.created_at).toLocaleString(en ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</div>
-            </div>
-          </div>
-          <div className="mt-2.5 flex items-center gap-1.5 text-[12.5px] text-slate-700">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: ACTION_META[prev.l.action].color }} />
-            <span>{actionVerb(prev.l.action, en)} <b>{entityLabel(prev.l.table_name, en)}</b></span>
-          </div>
-          {recordText(prev.l) && <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-slate-800">{recordText(prev.l)}</div>}
-          <div className="mt-2 text-[10.5px] text-slate-400">{timeAgo(prev.l.created_at, en)}</div>
         </div>,
         document.body
       )}
