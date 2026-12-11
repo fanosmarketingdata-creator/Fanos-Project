@@ -128,6 +128,21 @@ function UserMenu({ profile, onLogout, navPos, onNavPos }: { profile: { id?: str
   const [posOpen, setPosOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const popRef = useClamp<HTMLDivElement>(open);
+  // Mouse: menu profil terbuka saat di-hover (tertutup sedikit setelah kursor keluar). Layar sentuh: tap.
+  const hoverable = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+  const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const posOpenRef = useRef(false);
+  useEffect(() => { posOpenRef.current = posOpen; }, [posOpen]);
+  function hoverIn() {
+    if (!hoverable()) return;
+    if (closeT.current) { clearTimeout(closeT.current); closeT.current = null; }
+    setOpen(true);
+  }
+  function hoverOut() {
+    if (!hoverable()) return;
+    if (closeT.current) clearTimeout(closeT.current);
+    closeT.current = setTimeout(() => { closeT.current = null; if (!posOpenRef.current) setOpen(false); }, 220);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -157,12 +172,12 @@ function UserMenu({ profile, onLogout, navPos, onNavPos }: { profile: { id?: str
   ];
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} onMouseEnter={hoverIn} onMouseLeave={hoverOut}>
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (hoverable() ? setOpen(true) : setOpen((v) => !v))}
         className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-1.5 transition hover:bg-slate-100"
       >
         <span className="relative">
