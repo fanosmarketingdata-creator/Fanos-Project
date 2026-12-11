@@ -371,7 +371,7 @@ export default function DashboardShell({
   // Tap di luar header menutup dropdown / panel mobile.
   const headerRef = useRef<HTMLElement>(null);
   // Tinggi header dibagikan sebagai --hdr-h supaya halaman daftar bisa mengisi sisa layar persis (pagination menempel di bawah).
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = headerRef.current;
     if (!el) return;
     const root = document.documentElement;

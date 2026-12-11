@@ -1684,3 +1684,6 @@ header:is([data-nav-pos="top"],[data-nav-pos="bottom"]) .su-corner > button { wi
 header:is([data-nav-pos="top"],[data-nav-pos="bottom"]) .su-corner > button > span,
 header:is([data-nav-pos="top"],[data-nav-pos="bottom"]) .su-corner > button > i:last-child:not(:first-child) { display: none !important; }
 header:is([data-nav-pos="top"],[data-nav-pos="bottom"]) .su-corner > button > i:first-child { display: inline-flex !important; font-size: 15px; }
+
+/* Ganti posisi menu: tanpa animasi/transisi pada bar agar tidak terlihat "melompat" */
+header:is([data-nav-pos="left"],[data-nav-pos="right"]), header:is([data-nav-pos="left"],[data-nav-pos="right"]) * { transition-property: color, background-color, box-shadow, opacity !important; }
