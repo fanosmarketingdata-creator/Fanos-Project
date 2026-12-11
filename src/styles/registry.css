@@ -1630,7 +1630,7 @@ html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74,
   header[data-nav-pos="left"] .hdr-nav > a, header[data-nav-pos="left"] :is(.hdr-nav > div > button, .su-corner > button),
   header[data-nav-pos="right"] .hdr-nav > a, header[data-nav-pos="right"] :is(.hdr-nav > div > button, .su-corner > button) {
     width: 44px !important; height: 44px; padding: 0 !important; border-radius: 999px !important; justify-content: center; align-items: center;
-    background: #fff !important; color: #475569 !important; box-shadow: 0 6px 16px -8px rgba(30, 41, 90, .5) !important;
+    background: var(--c-white) !important; color: #475569 !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -14px rgba(15, 23, 42, .18) !important;
     transition: background .15s ease, box-shadow .15s ease, transform .15s ease;
   }
   header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-nav > a > span, header:is([data-nav-pos="left"],[data-nav-pos="right"]) :is(.hdr-nav > div > button, .su-corner > button) > span { display: none !important; }
@@ -1649,8 +1649,8 @@ html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74,
   header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div > .relative > .ab-pop { top: auto !important; bottom: 0 !important; margin: 0 !important; }
   header[data-nav-pos="left"] .hdr-right > div > .relative > [role="menu"], header[data-nav-pos="left"] .hdr-right > div > .relative > .ab-pop { left: calc(100% + 14px) !important; right: auto !important; }
   header[data-nav-pos="right"] .hdr-right > div > .relative > [role="menu"], header[data-nav-pos="right"] .hdr-right > div > .relative > .ab-pop { right: calc(100% + 14px) !important; left: auto !important; }
-  html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-nav > a, html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) :is(.hdr-nav > div > button, .su-corner > button) { background: #232a45 !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7) !important; }
-  html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-nav > a:hover, html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) :is(.hdr-nav > div > button, .su-corner > button):hover { background: #323b5e !important; }
+  html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-nav > a, html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) :is(.hdr-nav > div > button, .su-corner > button) { background: var(--d-surface-2, #161a28) !important; color: #fff !important; box-shadow: 0 8px 24px -14px rgba(0, 0, 0, .6) !important; }
+  html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-nav > a:hover, html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) :is(.hdr-nav > div > button, .su-corner > button):hover { background: var(--d-surface-3, #1d2232) !important; }
   html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-nav > a.bg-gradient-to-br, html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) :is(.hdr-nav > div > button, .su-corner > button).bg-gradient-to-br { background: linear-gradient(135deg, var(--c-accent), var(--c-accent-strong)) !important; color: #fff !important; }
   html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div:last-child { border-top-color: rgba(255, 255, 255, .18) !important; }
 }
