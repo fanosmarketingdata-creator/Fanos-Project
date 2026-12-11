@@ -571,7 +571,7 @@ export default function DashboardShell({
 
         {mobileOpen && (
           <div className="absolute inset-x-0 top-full max-h-[calc(100vh-3rem)] overflow-y-auto border-b border-slate-200 bg-white p-2 shadow-lg lg:hidden">
-            {visibleGroups.map((group) => {
+            {navGroups.map((group) => {
               const groupActive = flatItems(group.items).some((it) => isActive(pathname, it.href));
               const rowClass = `flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-bold ${
                 groupActive ? 'bg-brand-500/10 text-brand-900' : 'text-slate-600'

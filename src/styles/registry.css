@@ -1689,3 +1689,15 @@ header:is([data-nav-pos="top"],[data-nav-pos="bottom"]) .su-corner > button > i:
 header:is([data-nav-pos="left"],[data-nav-pos="right"]), header:is([data-nav-pos="left"],[data-nav-pos="right"]) * { transition-property: color, background-color, box-shadow, opacity !important; }
 html[data-nav-switch] header[data-nav-pos] { opacity: 0 !important; transition: none !important; }
 header[data-nav-pos] { transition: opacity .12s ease; }
+
+/* Lonceng di rail kiri/kanan: lingkaran ber-background seperti tombol menu */
+@media (min-width: 1024px) {
+  header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div > .relative > button:has(.fi-rr-bell) {
+    width: 44px !important; height: 44px !important; border-radius: 999px !important;
+    background: var(--c-white) !important; color: #475569 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -14px rgba(15, 23, 42, .18) !important;
+  }
+  header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div > .relative > button:has(.fi-rr-bell) .fi-rr-bell { font-size: 18px !important; }
+  html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div > .relative > button:has(.fi-rr-bell) { background: var(--d-surface-2, #161a28) !important; box-shadow: 0 8px 24px -14px rgba(0, 0, 0, .6) !important; }
+  html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div > .relative > button:has(.fi-rr-bell):hover { background: var(--d-surface-3, #1d2232) !important; }
+}
