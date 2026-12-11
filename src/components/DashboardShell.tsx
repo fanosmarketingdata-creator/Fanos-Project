@@ -329,7 +329,8 @@ export default function DashboardShell({
 
   // Posisi bar menu: dipilih di menu profil, disimpan per browser. Layar < lg selalu memakai bar atas.
   const [navPos, setNavPosState] = useState<NavPos>('top');
-  useEffect(() => {
+  // useLayoutEffect: posisi tersimpan diterapkan sebelum layar pertama digambar (tanpa kedip top → left).
+  useLayoutEffect(() => {
     try { const v = localStorage.getItem(NAV_POS_KEY); if (isNavPos(v)) setNavPosState(v); } catch {}
   }, []);
   const setNavPos = (p: NavPos) => {
