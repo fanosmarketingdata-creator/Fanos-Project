@@ -30,8 +30,9 @@ export default async function PackingPrintPage({ params }: { params: { id: strin
   }
 
   return (
-    <PrintModal backHref="/dashboard/packing-list" showPrint={false} showBank={false}>
+    <PrintModal backHref="/dashboard/packing-list" showPrint={false} showBank={false} split>
       <PackingLetter
+        packingId={p.id}
         docNo={p.doc_no ?? '-'}
         dateIso={String(p.pl_date).slice(0, 10)}
         soNo={so?.doc_no ?? '-'}
