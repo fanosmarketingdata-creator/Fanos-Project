@@ -8,10 +8,10 @@ type Lang = 'id' | 'en';
 type Row = { no: number; sku: string; name: string; uom: string; package_type: string; packages: number; units: string; qty: string; nw: number; gw: number; l: string; w: string; h: string; cbm: number; remarks: string };
 
 const T = {
-  id: { title: 'Packing List', to: 'Kepada Yth,', ship: 'Alamat Pengiriman', no: 'No. Packing List', so: 'No. Sales Order', project: 'Proyek', date: 'Tanggal', up: 'UP', phone: 'Telp',
+  id: { title: 'Packing List', to: 'Kepada Yth,', ship: 'Alamat Pengiriman', no: 'No. Packing List', so: 'No. Sales Order', project: 'Proyek', date: 'Tanggal', up: 'Kontak', phone: 'Telp',
     cols: ['No', 'Kode', 'Barang', 'Kemasan', 'Qty', 'Berat Bersih\n(Kg)', 'Berat Kotor\n(Kg)', 'Dimensi\nP x L x T (cm)'], tPk: 'Total Jumlah Kemasan', tNw: 'Total Berat Bersih', tGw: 'Total Berat Kotor', tCbm: 'Total Volume (Total CBM)', inv: 'No. Invoice', note2: 'Packing List ini tidak memuat harga. Data harus sesuai dengan Commercial Invoice dan B/L / AWB.', notes: 'Catatan', packedBy: 'Dikemas oleh',
     sig: ['Disiapkan (Packing)', 'Diperiksa (Gudang)', 'Pengirim / Ekspedisi', 'Diterima Oleh'], sigName: 'Nama & Tanda Tangan', note1: 'Mohon periksa jumlah dan kondisi barang saat diterima. Keberatan atas kekurangan atau kerusakan barang harap disampaikan paling lambat 2 x 24 jam.', page: (a: number | string, b: number | string) => `hal. ${a} dari ${b}` },
-  en: { title: 'Packing List', to: 'To,', ship: 'Ship To', no: 'Packing List No.', so: 'Sales Order No.', project: 'Project', date: 'Date', up: 'Attn', phone: 'Phone',
+  en: { title: 'Packing List', to: 'To,', ship: 'Ship To', no: 'Packing List No.', so: 'Sales Order No.', project: 'Project', date: 'Date', up: 'Contact', phone: 'Phone',
     cols: ['No', 'Code', 'Item', 'Package', 'Qty', 'Net Weight\n(Kg)', 'Gross Weight\n(Kg)', 'Dimension\nL x W x H (cm)'], tPk: 'Total Packages', tNw: 'Total Net Weight', tGw: 'Total Gross Weight', tCbm: 'Total Volume (Total CBM)', inv: 'Invoice No.', note2: 'This packing list contains no prices. Data must match the Commercial Invoice and B/L / AWB.', notes: 'Notes', packedBy: 'Packed by',
     sig: ['Prepared (Packing)', 'Checked (Warehouse)', 'Carrier / Courier', 'Received By'], sigName: 'Name & Signature', note1: 'Please check the quantity and condition of the goods upon receipt. Claims for shortage or damage must be submitted within 2 x 24 hours.', page: (a: number | string, b: number | string) => `page ${a} of ${b}` },
 } as const;
@@ -24,11 +24,9 @@ export default function PackingLetter(p: {
   shipTo: string; packedBy: string; notes: string; invoiceNo?: string; rows: Row[];
 }) {
   const key = `packing-print-v2-${p.packingId}`;
-  const [lang, setLang] = useState<Lang>('id');
-  const [attn, setAttn] = useState(p.contact);
-  const [phone, setPhone] = useState(p.phone);
-  const [shipTo, setShipTo] = useState(p.shipTo);
-  const [packedBy, setPackedBy] = useState(p.packedBy);
+  const dash: Lang = useLang() === 'en' ? 'en' : 'id'; // bahasa antarmuka (panel kiri) mengikuti dashboard
+  const [lang, setLang] = useState<Lang>(dash); // bahasa isi surat: pilihan terpisah, awalnya sama dengan dashboard
+  const attn = p.contact, phone = p.phone, shipTo = p.shipTo; // hanya lihat; yang bisa diisi hanya Catatan
   const [notes, setNotes] = useState(p.notes);
 
   useEffect(() => {
@@ -36,20 +34,17 @@ export default function PackingLetter(p: {
       const l = localStorage.getItem('packing-print-lang'); if (l === 'en' || l === 'id') setLang(l);
       const s = JSON.parse(localStorage.getItem(key) || 'null');
       if (!s) return;
-      if (typeof s.attn === 'string') setAttn(s.attn);
-      if (typeof s.phone === 'string') setPhone(s.phone);
-      if (typeof s.shipTo === 'string') setShipTo(s.shipTo);
-      if (typeof s.packedBy === 'string') setPackedBy(s.packedBy);
       if (typeof s.notes === 'string') setNotes(s.notes);
     } catch {}
   }, [key]);
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify({ attn, phone, shipTo, packedBy, notes })); } catch {}
-  }, [key, attn, phone, shipTo, packedBy, notes]);
+    try { localStorage.setItem(key, JSON.stringify({ notes })); } catch {}
+  }, [key, notes]);
   function sw(l: Lang) { setLang(l); try { localStorage.setItem('packing-print-lang', l); } catch {} }
-  function reset() { setAttn(p.contact); setPhone(p.phone); setShipTo(p.shipTo); setPackedBy(p.packedBy); setNotes(p.notes); }
+  function reset() { setNotes(p.notes); }
 
   const t = T[lang];
+  const tu = T[dash];
   const f = (n: number, d = 2) => (n ? n.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: d }) : '-');
   const tNw = p.rows.reduce((s, r) => s + r.nw, 0);
   const tGw = p.rows.reduce((s, r) => s + r.gw, 0);
@@ -88,7 +83,8 @@ export default function PackingLetter(p: {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div>{t.to}</div>
             <div style={{ fontWeight: 700, textDecoration: 'underline' }}>{p.company}</div>
-            {attn && <div>{t.up}: {attn}{phone ? ` · ${t.phone}: ${phone}` : ''}</div>}
+            {attn && <div>{attn}</div>}
+            {phone && <div>{phone}</div>}
             <div style={{ marginTop: 6, fontWeight: 600 }}>{t.ship}:</div>
             <div style={{ whiteSpace: 'pre-line' }}>{shipTo || '-'}</div>
           </div>
@@ -116,24 +112,24 @@ export default function PackingLetter(p: {
       </tr>
     ) }));
     out.push({ kind: 'blk', node: (
-      <table style={{ marginTop: 12, marginLeft: 'auto', fontSize: 10.5, borderCollapse: 'collapse' }}>
-        <tbody>
-          {[[t.tPk, pkTotal], [t.tNw, `${f(tNw)} kg`], [t.tGw, `${f(tGw)} kg`], [t.tCbm, `${tCbm.toFixed(3)} CBM`]].map(([k, v]) => (
-            <tr key={k}><td style={{ padding: '2px 14px 2px 0', color: '#333' }}>{k}</td><td style={{ padding: '2px 0', fontWeight: 700 }}>: {v}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    ) });
-    if (notes || packedBy) out.push({ kind: 'blk', node: (
-      <div style={{ marginTop: 10, fontSize: 10.5 }}>
-        {notes && <div style={{ whiteSpace: 'pre-line' }}><strong>{t.notes}:</strong> {notes}</div>}
-        {packedBy && <div><strong>{t.packedBy}:</strong> {packedBy}</div>}
+      <div style={{ marginTop: 12, display: 'flex', alignItems: 'flex-start', gap: 16 }}>
+        <div style={{ flex: 1, minWidth: 0, fontSize: 9, color: '#555', lineHeight: 1.45 }}>
+          <div>{t.note1}</div>
+          <div style={{ marginTop: 3 }}>{t.note2}</div>
+        </div>
+        <table style={{ fontSize: 10.5, borderCollapse: 'collapse', flexShrink: 0 }}>
+          <tbody>
+            {[[t.tPk, pkTotal], [t.tNw, `${f(tNw)} kg`], [t.tGw, `${f(tGw)} kg`], [t.tCbm, `${tCbm.toFixed(3)} CBM`]].map(([k, v]) => (
+              <tr key={k}><td style={{ padding: '2px 14px 2px 0', color: '#333' }}>{k}</td><td style={{ padding: '2px 0', fontWeight: 700 }}>: {v}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     ) });
     out.push({ kind: 'blk', node: (
-      <div style={{ marginTop: 10, fontSize: 9.5, color: '#555' }}>
-        <div>{t.note1}</div>
-        <div style={{ marginTop: 3 }}>{t.note2}</div>
+      <div style={{ marginTop: 10, fontSize: 10.5 }}>
+        <div style={{ fontWeight: 700 }}>{t.notes}:</div>
+        <div style={{ marginTop: 3, minHeight: 52, border: '1px solid #9ca3af', borderRadius: 3, padding: '5px 7px', whiteSpace: 'pre-line' }}>{notes}</div>
       </div>
     ) });
     out.push({ kind: 'blk', node: (
@@ -149,7 +145,7 @@ export default function PackingLetter(p: {
     ) });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, lang, attn, phone, shipTo, packedBy, notes, p.rows, p.company, p.docNo, p.soNo, p.project, p.invoiceNo, date]);
+  }, [mounted, lang, attn, phone, shipTo, notes, p.rows, p.company, p.docNo, p.soNo, p.project, p.invoiceNo, date]);
 
   // ---- Paginasi: ukur tiap blok lalu isi halaman A4 satu per satu ----
   const measureRef = useRef<HTMLDivElement>(null);
@@ -214,7 +210,7 @@ export default function PackingLetter(p: {
     <thead {...(ref ? { 'data-thead': '' } : {})}><tr>{t.cols.map((h) => <th key={h}>{h.split('\n').map((x, i) => (i ? <span key={i}><br />{x}</span> : x))}</th>)}</tr></thead>
   );
   const totalPages = Math.max(1, pages.length);
-  const en = useLang() === 'en';
+  const en = dash === 'en';
   const ui = (id: string, e: string) => (en ? e : id);
 
   const [zoomMul, setZoomMul] = useState(1);
@@ -266,37 +262,35 @@ export default function PackingLetter(p: {
       <div className="ql-left print:hidden" data-no-cards data-no-i18n>
         <div className="ql-left-bar">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 text-sm font-semibold">
+            <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 text-sm font-semibold" title={ui('Bahasa isi surat', 'Document language')}>
               {(['id', 'en'] as Lang[]).map((l) => (
                 <button key={l} type="button" onClick={() => sw(l)} className={`px-3 py-1.5 ${lang === l ? 'bg-brand-500 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>{l === 'id' ? 'Indonesia' : 'English'}</button>
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={reset} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Reset Default</button>
-              <button type="button" onClick={() => window.print()} className="rounded-lg bg-brand-500 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-600">🖨️ Cetak</button>
+              <button type="button" onClick={reset} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">{ui('Reset Default', 'Reset')}</button>
+              <button type="button" onClick={() => window.print()} className="rounded-lg bg-brand-500 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-600">🖨️ {ui('Cetak', 'Print')}</button>
             </div>
           </div>
         </div>
         <div className="ql-left-body">
-          <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Dokumen</div>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">{ui('Dokumen', 'Document')}</div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-[11px] font-semibold uppercase text-slate-500">No. Packing List<input value={p.docNo} readOnly className={roCls} /></label>
-            <label className="text-[11px] font-semibold uppercase text-slate-500">No. Sales Order<input value={p.soNo} readOnly className={roCls} /></label>
+            <label className="text-[11px] font-semibold uppercase text-slate-500">{tu.no}<input value={p.docNo} readOnly className={roCls} /></label>
+            <label className="text-[11px] font-semibold uppercase text-slate-500">{tu.so}<input value={p.soNo} readOnly className={roCls} /></label>
           </div>
-          <label className="mt-3 block text-[11px] font-semibold uppercase text-slate-500">Project<input value={p.project || '-'} readOnly className={roCls} /></label>
+          <label className="mt-3 block text-[11px] font-semibold uppercase text-slate-500">{tu.project}<input value={p.project || '-'} readOnly className={roCls} /></label>
 
-          <div className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-wide text-slate-400">Penerima &amp; Pengiriman</div>
-          <label className="block text-[11px] font-semibold uppercase text-slate-500">Perusahaan<input value={p.company} readOnly className={roCls} /></label>
+          <div className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-wide text-slate-400">{ui('Penerima & Pengiriman', 'Recipient & Shipping')}</div>
+          <label className="block text-[11px] font-semibold uppercase text-slate-500">{ui('Perusahaan', 'Company')}<input value={p.company} readOnly className={roCls} /></label>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="text-[11px] font-semibold uppercase text-slate-500">UP (Nama)<input value={attn} onChange={(e) => setAttn(e.target.value)} className={inputCls} /></label>
-            <label className="text-[11px] font-semibold uppercase text-slate-500">Telp<input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} /></label>
+            <label className="text-[11px] font-semibold uppercase text-slate-500">{tu.up} ({ui('Nama', 'Name')})<input value={attn} readOnly className={roCls} /></label>
+            <label className="text-[11px] font-semibold uppercase text-slate-500">{tu.phone}<input value={phone} readOnly className={roCls} /></label>
           </div>
-          <label className="mt-3 block text-[11px] font-semibold uppercase text-slate-500">Alamat Pengiriman
-            <textarea value={shipTo} onChange={(e) => setShipTo(e.target.value)} rows={3} className={inputCls} /></label>
+          <label className="mt-3 block text-[11px] font-semibold uppercase text-slate-500">{tu.ship}
+            <textarea value={shipTo} readOnly rows={3} className={roCls} /></label>
 
-          <div className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-wide text-slate-400">Catatan</div>
-          <label className="block text-[11px] font-semibold uppercase text-slate-500">Dikemas oleh<input value={packedBy} onChange={(e) => setPackedBy(e.target.value)} className={inputCls} /></label>
-          <label className="mt-3 block text-[11px] font-semibold uppercase text-slate-500">Catatan
+                    <label className="mt-4 block text-[11px] font-semibold uppercase text-slate-500">{tu.notes}
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputCls} /></label>
         </div>
       </div>
