@@ -129,7 +129,7 @@ export default function ReturnOrderForm({ invoices }: { invoices: InvoiceOption[
         <div className="fv2-summary">
           <div className="dv2-summary-row"><span>Total Qty Diretur</span><span>{totalQty}</span></div>
           <div className="dv2-summary-row charge"><span>Masuk Stok Gudang (Kondisi Baik)</span><span>+ {stockIn}</span></div>
-          <div className="dv2-summary-row" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: '#1a237e' }}>
+          <div className="dv2-summary-row sum-total" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800 }}>
             <span>Nilai Barang Diretur</span><span>{rp(total)}</span>
           </div>
           <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 6 }}>Koreksi piutang dilakukan lewat Return &gt; Invoice (Credit Note).</p>

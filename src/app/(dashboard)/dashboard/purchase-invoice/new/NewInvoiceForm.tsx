@@ -110,10 +110,10 @@ export default function NewInvoiceForm({ pos, initialPo }: { pos: PO[]; initialP
           <FvField label="Pajak / PPN (%)"><input type="number" min={0} value={tax} onChange={(e) => setTax(parseFloat(e.target.value) || 0)} /></FvField>
         </div>
         <div className="fv2-summary">
-          <div className="dv2-summary-row"><span>Sub Total</span><span>{rp(subtotal)}</span></div>
+          <div className="dv2-summary-row sum-sub"><span>Sub Total</span><span>{rp(subtotal)}</span></div>
           <div className="dv2-summary-row discount"><span>Diskon ({discount}%)</span><span>- {rp(discAmt)}</span></div>
-          <div className="dv2-summary-row charge"><span>Pajak ({tax}%)</span><span>{rp(taxAmt)}</span></div>
-          <div className="dv2-summary-row" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: '#1a237e' }}><span>Grand Total</span><span>{rp(grand)}</span></div>
+          <div className="dv2-summary-row tax"><span>Pajak ({tax}%)</span><span>{rp(taxAmt)}</span></div>
+          <div className="dv2-summary-row sum-total" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800 }}><span>Grand Total</span><span>{rp(grand)}</span></div>
         </div>
       </Sec>
     </DocFormShell>

@@ -37,7 +37,7 @@ export function buildTotals(subtotal: number, discounts: Discount[] = [], charge
   discounts.filter((d) => d.kind !== 'tax').forEach((d) => {
     const amt = (subtotal * (d.percent || 0)) / 100;
     discountTotal += amt;
-    rows.push({ label: `Disc${d.label ? ` ${d.label}` : ''} (${d.percent}%):`, value: `-${rupiah(amt)}` });
+    rows.push({ label: `${d.label || 'Disc'} (${d.percent}%):`, value: `-${rupiah(amt)}` });
   });
 
   // Pajak (+) dihitung dari Subtotal - Diskon.
@@ -45,7 +45,7 @@ export function buildTotals(subtotal: number, discounts: Discount[] = [], charge
   discounts.filter((d) => d.kind === 'tax').forEach((d) => {
     const amt = ((subtotal - discountTotal) * (d.percent || 0)) / 100;
     taxTotal += amt;
-    rows.push({ label: `Pajak${d.label ? ` ${d.label}` : ''} (${d.percent}%):`, value: `+${rupiah(amt)}` });
+    rows.push({ label: `${d.label || 'Pajak'} (${d.percent}%):`, value: `+${rupiah(amt)}` });
   });
 
   let chargeTotal = 0;

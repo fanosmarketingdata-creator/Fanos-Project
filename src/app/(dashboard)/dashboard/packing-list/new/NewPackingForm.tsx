@@ -179,7 +179,7 @@ export default function NewPackingForm({ salesOrders }: { salesOrders: SOOption[
           <div className="dv2-summary-row"><span>Total Qty</span><span>{r2(tQty)}</span></div>
           <div className="dv2-summary-row"><span>Total Berat Bersih (NW)</span><span>{r2(tNw)} Kg</span></div>
           <div className="dv2-summary-row"><span>Total Berat Kotor (GW)</span><span>{r2(tGw)} Kg</span></div>
-          <div className="dv2-summary-row" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: '#1a237e' }}><span>Total Volume (CBM)</span><span>{tCbm.toFixed(3)} CBM</span></div>
+          <div className="dv2-summary-row sum-total" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800 }}><span>Total Volume (CBM)</span><span>{tCbm.toFixed(3)} CBM</span></div>
         </div>
       </Sec>
     </DocFormShell>

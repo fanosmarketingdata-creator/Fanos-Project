@@ -156,10 +156,10 @@ export default function ReturnInvoiceForm({ invoices }: { invoices: InvoiceOptio
 
       <Sec title="Summary & Penyelesaian" icon="fi fi-rr-calculator">
         <div className="fv2-summary">
-          <div className="dv2-summary-row"><span>Subtotal Barang Diretur</span><span>{rp(subtotal)}</span></div>
+          <div className="dv2-summary-row sum-sub"><span>Subtotal Barang Diretur</span><span>{rp(subtotal)}</span></div>
           <div className="dv2-summary-row discount"><span>{`Diskon Invoice (${factor.discountPercent}%)`}</span><span>- {rp(discAmt)}</span></div>
-          <div className="dv2-summary-row charge"><span>{`Pajak Invoice (${factor.taxPercent}%)`}</span><span>+ {rp(taxAmt)}</span></div>
-          <div className="dv2-summary-row" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: '#1a237e' }}>
+          <div className="dv2-summary-row tax"><span>{`Pajak Invoice (${factor.taxPercent}%)`}</span><span>+ {rp(taxAmt)}</span></div>
+          <div className="dv2-summary-row sum-total" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800 }}>
             <span>Nilai Credit Note</span><span>{rp(credit)}</span>
           </div>
           <div className="dv2-summary-row"><span>{`Memotong Piutang Invoice (sisa ${inv ? rp(inv.remaining) : '-'})`}</span><span>{rp(apply)}</span></div>

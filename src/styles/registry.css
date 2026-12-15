@@ -1701,3 +1701,14 @@ header[data-nav-pos] { transition: opacity .12s ease; }
   html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div > .relative > button:has(.fi-rr-bell) { background: var(--d-surface-2, #161a28) !important; box-shadow: 0 8px 24px -14px rgba(0, 0, 0, .6) !important; }
   html.dark header:is([data-nav-pos="left"],[data-nav-pos="right"]) .hdr-right > div > .relative > button:has(.fi-rr-bell):hover { background: var(--d-surface-3, #1d2232) !important; }
 }
+
+/* Warna baris ringkasan: Sub Total & Total (hitam / putih di dark), Diskon hijau, Pajak oranye, Biaya Tambahan merah */
+.dv2-summary-row.sum-sub:not(.paper *), .dv2-summary-row.sum-total:not(.paper *), .dv2-summary-grand:not(.paper *), .modal:not(.modal-delete) .dv2-summary-grand:not(.paper *) { color: #0f172a !important; }
+.dv2-summary-row.discount:not(.paper *) { color: #16a34a !important; }
+.dv2-summary-row.tax:not(.paper *) { color: #d97706 !important; }
+.dv2-summary-row.charge:not(.paper *) { color: #dc2626 !important; }
+html.dark .dv2-summary-row.sum-sub:not(.paper *), html.dark .dv2-summary-row.sum-total:not(.paper *), html.dark .dv2-summary-grand:not(.paper *),
+html.dark .modal:not(.modal-delete) .dv2-summary-grand:not(.paper *) { color: #fff !important; }
+html.dark .dv2-summary-row.discount:not(.paper *), html.dark .fv2-summary .dv2-summary-row.discount:not(.paper *) { color: 72e89e !important; }
+html.dark .dv2-summary-row.tax:not(.paper *), html.dark .fv2-summary .dv2-summary-row.tax:not(.paper *) { color: #fbbf24 !important; }
+html.dark .dv2-summary-row.charge:not(.paper *), html.dark .fv2-summary .dv2-summary-row.charge:not(.paper *), html.dark .modal:not(.modal-delete) .dv2-summary-row.charge:not(.paper *) { color: #ff7b7b !important; }

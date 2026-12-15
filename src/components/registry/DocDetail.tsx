@@ -9,7 +9,7 @@ export type DetailTable = {
   rows: (string | number)[][];
   empty?: string;
 };
-export type SummaryRow = { label: string; value: string; kind?: 'discount' | 'charge' | 'grand' };
+export type SummaryRow = { label: string; value: string; kind?: 'discount' | 'tax' | 'charge' | 'grand' | 'sum-sub' };
 
 export function DetailTop({ id, title, badge, amountLabel, amount }: { id: string; title: string; badge?: string; amountLabel?: string; amount?: string }) {
   return (
@@ -90,19 +90,19 @@ export function DetailSummary({ rows }: { rows: SummaryRow[] }) {
 
 export function buildSummary(subtotal: number, discounts: { label: string; percent: number; kind?: string }[] = [], charges: { label: string; amount: number }[] = [], grandLabel = 'Total'): { rows: SummaryRow[]; total: number } {
   const r = (n: number) => `Rp ${n.toLocaleString('id-ID')}`;
-  const rows: SummaryRow[] = [{ label: 'Sub Total', value: r(subtotal) }];
+  const rows: SummaryRow[] = [{ label: 'Sub Total', value: r(subtotal), kind: 'sum-sub' }];
   let total = subtotal;
   discounts.filter((d) => d.kind !== 'tax').forEach((d) => {
     const a = (subtotal * (d.percent || 0)) / 100;
     total -= a;
-    rows.push({ label: `Diskon${d.label ? ' ' + d.label : ''} (${d.percent}%)`, value: `- ${r(a)}`, kind: 'discount' });
+    rows.push({ label: `${d.label || 'Diskon'} (${d.percent}%)`, value: `- ${r(a)}`, kind: 'discount' });
   });
   // Pajak (+) dihitung dari Subtotal - Diskon.
   const base = total;
   discounts.filter((d) => d.kind === 'tax').forEach((d) => {
     const a = (base * (d.percent || 0)) / 100;
     total += a;
-    rows.push({ label: `Pajak${d.label ? ' ' + d.label : ''} (${d.percent}%)`, value: `+ ${r(a)}`, kind: 'charge' });
+    rows.push({ label: `${d.label || 'Pajak'} (${d.percent}%)`, value: `+ ${r(a)}`, kind: 'tax' });
   });
   charges.forEach((c) => {
     total += c.amount || 0;

@@ -155,13 +155,13 @@ export default function QuotationLetter(p: {
   const discRows = p.discounts.filter((d) => d.kind !== 'tax').map((d) => {
     const a = (p.subtotal * (d.percent || 0)) / 100;
     disc += a;
-    return { label: `${t.discount}${d.label ? ' ' + d.label : ''} (${d.percent}%)`, value: '-' + rp(a) };
+    return { label: `${d.label || t.discount} (${d.percent}%)`, value: '-' + rp(a) };
   });
   let tax = 0;
   const taxRows = p.discounts.filter((d) => d.kind === 'tax').map((d) => {
     const a = ((p.subtotal - disc) * (d.percent || 0)) / 100;
     tax += a;
-    return { label: `${t.tax}${d.label ? ' ' + d.label : ''} (${d.percent}%)`, value: '+' + rp(a) };
+    return { label: `${d.label || t.tax} (${d.percent}%)`, value: '+' + rp(a) };
   });
   let chg = 0;
   const chgRows = p.charges.map((c) => {

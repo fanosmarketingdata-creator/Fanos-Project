@@ -41,7 +41,7 @@ export default async function PurchaseInvoiceViewPage({ params }: { params: { id
       <DetailSummary rows={[
         { label: 'Sub Total', value: rp(sub) },
         { label: `Diskon (${inv.discount_percent}%)`, value: `- ${rp(disc)}`, kind: 'discount' },
-        { label: `Pajak (${inv.tax_percent}%)`, value: rp(tax), kind: 'charge' },
+        { label: `Pajak (${inv.tax_percent}%)`, value: rp(tax), kind: 'tax' },
         { label: 'Grand Total', value: rp(inv.grand_total) },
         { label: 'Sudah Dibayar', value: rp(inv.total_paid) },
         { label: 'Diskon Pembayaran', value: `- ${rp(inv.paid_discount)}`, kind: 'discount' },

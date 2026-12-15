@@ -156,7 +156,7 @@ export default function POForm({
       </Sec>
 
       <div className="fv2-summary" style={{ maxWidth: 360, marginLeft: 'auto' }}>
-        <div className="dv2-summary-row" style={{ fontSize: 15, fontWeight: 800, color: '#1a237e' }}>
+        <div className="dv2-summary-row sum-total" style={{ fontSize: 15, fontWeight: 800 }}>
           <span>Total</span>
           <span>Rp {total.toLocaleString('id-ID')}</span>
         </div>
