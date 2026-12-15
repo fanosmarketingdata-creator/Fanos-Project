@@ -1712,3 +1712,7 @@ html.dark .modal:not(.modal-delete) .dv2-summary-grand:not(.paper *) { color: #f
 html.dark .dv2-summary-row.discount:not(.paper *), html.dark .fv2-summary .dv2-summary-row.discount:not(.paper *) { color: #72e89e !important; }
 html.dark .dv2-summary-row.tax:not(.paper *), html.dark .fv2-summary .dv2-summary-row.tax:not(.paper *) { color: #fbbf24 !important; }
 html.dark .dv2-summary-row.charge:not(.paper *), html.dark .fv2-summary .dv2-summary-row.charge:not(.paper *), html.dark .modal:not(.modal-delete) .dv2-summary-row.charge:not(.paper *) { color: #ff7b7b !important; }
+
+/* Baris ringkasan polos (tanpa jenis khusus) & total yang tidak bermasalah: hitam / putih di dark */
+.dv2-summary-row:not(.discount):not(.tax):not(.charge):not([style*="color"]):not(.paper *) { color: #0f172a !important; }
+html.dark .dv2-summary-row:not(.discount):not(.tax):not(.charge):not([style*="color"]):not(.paper *) { color: #fff !important; }

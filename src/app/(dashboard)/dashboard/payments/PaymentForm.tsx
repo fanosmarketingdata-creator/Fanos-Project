@@ -122,7 +122,7 @@ export default function PaymentForm({ invoices, initial, presetInvoice }: { invo
           <div className="dv2-summary-row"><span>Owing Sebelum Payment Ini</span><span>{inv ? rp(owingBefore) : '-'}</span></div>
           <div className="dv2-summary-row charge"><span>Payment Ini</span><span>- {rp(amount)}</span></div>
           <div className="dv2-summary-row discount"><span>Total Discount</span><span>- {rp(discount)}</span></div>
-          <div className="dv2-summary-row" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: over ? '#dc2626' : '#1a237e' }}>
+          <div className={`dv2-summary-row${over ? '' : ' sum-total'}`} style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: over ? '#dc2626' : undefined }}>
             <span>Owing (Sisa Tagihan)</span>
             <span>{inv ? rp(owingAfter) : '-'}</span>
           </div>

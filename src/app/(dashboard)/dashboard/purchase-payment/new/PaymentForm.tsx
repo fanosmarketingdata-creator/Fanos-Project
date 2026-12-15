@@ -78,7 +78,7 @@ export default function PaymentForm({ invoices, preset }: { invoices: Inv[]; pre
           <div className="dv2-summary-row"><span>Sisa Utang Sebelum Payment Ini</span><span>{inv ? rp(inv.remaining) : '-'}</span></div>
           <div className="dv2-summary-row charge"><span>Payment Ini</span><span>- {rp(amount)}</span></div>
           <div className="dv2-summary-row discount"><span>Total Discount</span><span>- {rp(discount)}</span></div>
-          <div className="dv2-summary-row" style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: over ? '#dc2626' : '#1a237e' }}><span>Sisa Utang</span><span>{inv ? rp(after) : '-'}</span></div>
+          <div className={`dv2-summary-row${over ? '' : ' sum-total'}`} style={{ borderTop: '1.5px solid #e5e7eb', marginTop: 6, paddingTop: 10, fontSize: 15, fontWeight: 800, color: over ? '#dc2626' : undefined }}><span>Sisa Utang</span><span>{inv ? rp(after) : '-'}</span></div>
           {over && <p style={{ fontSize: 11, color: '#dc2626', marginTop: 6 }}>Jumlah payment + discount melebihi sisa utang invoice.</p>}
           {inv && !over && after <= 0.005 && amount + discount > 0 && <p style={{ fontSize: 11, color: '#16a34a', marginTop: 6 }}>Invoice akan berstatus PAID (lunas).</p>}
         </div>
