@@ -1,6 +1,5 @@
 'use client';
 
-import WelcomeFade from '@/components/WelcomeFade';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
@@ -516,7 +515,6 @@ export default function DashboardShell({
       <PushPrompt />
       <FigmaCursor name={profile.full_name || 'you'} colour={profile.cursor_color} />
       <MidnightGuard />
-      <WelcomeFade />
       <MaintenanceNotice isSuperuser={profile.role === 'Superuser'} />
       <ResponsiveTables />
 
