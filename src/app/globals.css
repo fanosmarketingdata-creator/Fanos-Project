@@ -979,6 +979,7 @@ html.dark .login-card .login-btn.is-loading .login-btn-spin { color: #fff; }
 .login-status { color: var(--c-text); text-shadow: none; }
 .login-status-item i.ok { color: var(--c-success); }
 .login-status-dots b { background: var(--c-accent); }
+html.dark .login-status-dots b { background: #fff; }
 
 /* Login: latar putih polos, tanpa kotak (kartu) */
 .login-page.login-split { background: var(--c-white); }
@@ -1126,8 +1127,10 @@ html.dark .login-welcome-glow i { opacity: 1; }
 .wf-wrap .login-welcome { pointer-events: none; animation: none !important; }
 .wf-wrap.wf-go .login-welcome { animation: wf-out .5s ease forwards !important; }
 .wf-wrap.wf-go .login-welcome-glow { animation: wf-glow .5s ease forwards; }
-.fl-static .fl-r { animation: none; stroke-dashoffset: 0; }
-.fl-static .fl-dot { animation: none; transform: scale(1); }
+.wf-wrap .login-welcome-glow i, .wf-wrap .login-welcome-bar span, .wf-wrap .fl-dot, .wf-wrap .fl-r1 { animation-delay: var(--wo, 0s); }
+.wf-wrap .fl-r2 { animation-delay: calc(.25s + var(--wo, 0s)); }
+.wf-wrap .fl-r3 { animation-delay: calc(.5s + var(--wo, 0s)); }
+.wf-wrap .fl-r4 { animation-delay: calc(.75s + var(--wo, 0s)); }
 @keyframes wf-out { 0% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes wf-glow { 0% { opacity: 1; } 100% { opacity: 0; } }
 

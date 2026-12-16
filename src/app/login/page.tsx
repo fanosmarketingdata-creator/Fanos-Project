@@ -105,6 +105,7 @@ export default function LoginPage() {
         }
       } catch {}
       setPhase('');
+      const t0 = Date.now(); // awal layar sambutan; dipakai dashboard agar animasi lanjut, bukan mulai ulang
       setWelcome(first || (lang === 'en' ? 'there' : 'Anda'));
       // Tombol tetap berputar sampai dashboard terbuka.
       let dest = '/dashboard';
@@ -112,7 +113,7 @@ export default function LoginPage() {
         const d = JSON.parse(localStorage.getItem('fanos_draft') || 'null');
         if (d?.path && typeof d.path === 'string' && d.path.startsWith('/dashboard') && Date.now() - d.ts < 12 * 3600 * 1000) dest = d.path;
       } catch {}
-      try { sessionStorage.setItem('fanos_welcome_fade', JSON.stringify({ name: first || (lang === 'en' ? 'there' : 'Anda'), lang })); } catch {}
+      try { sessionStorage.setItem('fanos_welcome_fade', JSON.stringify({ name: first || (lang === 'en' ? 'there' : 'Anda'), lang, t: t0 })); } catch {}
       router.prefetch(dest); // siapkan dashboard selagi layar sambutan tampil
       await new Promise((r) => setTimeout(r, 2000)); // layar sambutan tampil ±2 detik
       router.replace(dest);
