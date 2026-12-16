@@ -1,0 +1,37 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+// Menyambung layar sambutan login ke dashboard: tampilan yang sama muncul sekejap lalu cahaya dan layar memudar bersamaan (0,5 detik) hingga dashboard terlihat.
+export default function WelcomeFade() {
+  const [d, setD] = useState<{ name: string; lang: string } | null>(null);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('fanos_welcome_fade');
+      if (!raw) return;
+      sessionStorage.removeItem('fanos_welcome_fade');
+      setD(JSON.parse(raw));
+      const t = setTimeout(() => setD(null), 600);
+      return () => clearTimeout(t);
+    } catch {}
+  }, []);
+  if (!d) return null;
+  const en = d.lang === 'en';
+  return (
+    <div className="login-page wf-wrap" aria-hidden="true" data-no-i18n>
+      <div className="login-welcome">
+        <div className="login-welcome-glow"><i /><i /><i /></div>
+        <svg className="fl-logo fl-static" viewBox="0 0 1848 1853">
+          <g transform="rotate(-90 921 450)"><circle className="fl-r fl-r1" pathLength="1" cx="921" cy="450" r="390" /></g>
+          <g transform="rotate(-90 1395 925)"><circle className="fl-r fl-r2" pathLength="1" cx="1395" cy="925" r="390" /></g>
+          <g transform="rotate(-90 921 1400)"><circle className="fl-r fl-r3" pathLength="1" cx="921" cy="1400" r="390" /></g>
+          <g transform="rotate(-90 445 925)"><circle className="fl-r fl-r4" pathLength="1" cx="445" cy="925" r="390" /></g>
+          <circle className="fl-dot" cx="921" cy="927" r="102" />
+        </svg>
+        <div className="login-welcome-hi">{en ? 'Hi' : 'Hai'}, {d.name}</div>
+        <div className="login-welcome-sub">{en ? "You're in. Opening your workspace..." : 'Berhasil masuk. Membuka dashboard Anda...'}</div>
+        <div className="login-welcome-bar"><span style={{ width: '97%', animation: 'none' }} /></div>
+      </div>
+    </div>
+  );
+}

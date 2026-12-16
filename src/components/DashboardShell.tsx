@@ -1,5 +1,6 @@
 'use client';
 
+import WelcomeFade from '@/components/WelcomeFade';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
@@ -507,7 +508,7 @@ export default function DashboardShell({
     <div className={`app-shell flex min-h-screen flex-col bg-[#f6f8fc] print:block print:bg-white ${navPos === 'left' ? 'lg:flex-row' : navPos === 'right' ? 'lg:flex-row-reverse' : ''}`}>
       {loggingOut && (
         <div className="login-overlay print:hidden" role="status" aria-live="polite">
-          <div className="lo-circle"><span /></div>
+          <div className="lo-ring"><svg viewBox="0 0 50 50" fill="none" strokeWidth="4" aria-hidden="true"><circle className="ring-track" cx="25" cy="25" r="21" /><circle className="ring-arc" cx="25" cy="25" r="21" pathLength="100" /></svg></div>
           <div className="lo-status"><span className="login-status-dots" aria-hidden="true"><b /><b /><b /></span>Keluar...</div>
         </div>
       )}
@@ -515,6 +516,7 @@ export default function DashboardShell({
       <PushPrompt />
       <FigmaCursor name={profile.full_name || 'you'} colour={profile.cursor_color} />
       <MidnightGuard />
+      <WelcomeFade />
       <MaintenanceNotice isSuperuser={profile.role === 'Superuser'} />
       <ResponsiveTables />
 

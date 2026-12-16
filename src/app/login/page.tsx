@@ -112,6 +112,7 @@ export default function LoginPage() {
         const d = JSON.parse(localStorage.getItem('fanos_draft') || 'null');
         if (d?.path && typeof d.path === 'string' && d.path.startsWith('/dashboard') && Date.now() - d.ts < 12 * 3600 * 1000) dest = d.path;
       } catch {}
+      try { sessionStorage.setItem('fanos_welcome_fade', JSON.stringify({ name: first || (lang === 'en' ? 'there' : 'Anda'), lang })); } catch {}
       router.prefetch(dest); // siapkan dashboard selagi layar sambutan tampil
       await new Promise((r) => setTimeout(r, 2000)); // layar sambutan tampil ±2 detik
       router.replace(dest);
@@ -194,7 +195,7 @@ export default function LoginPage() {
 
             <button type="submit" className={`login-btn${loading ? ' is-loading' : ''}`} disabled={loading} aria-busy={loading} aria-label={loading ? 'Memverifikasi...' : undefined}>
               <span className="login-btn-label">Masuk</span>
-              <span className="login-btn-spin" aria-hidden="true" />
+              <span className="login-btn-spin" aria-hidden="true"><svg viewBox="0 0 50 50" fill="none" strokeWidth="5" aria-hidden="true"><circle className="ring-track" cx="25" cy="25" r="21" /><circle className="ring-arc" cx="25" cy="25" r="21" pathLength="100" /></svg></span>
             </button>
             <div className={`login-status${phase ? ' show' : ''}`} role="status" aria-live="polite">
               {phase && (

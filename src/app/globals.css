@@ -919,13 +919,13 @@ html[data-dock='bottom'] .ai-card.ai-leave { animation-name: ai-fall-top; }
 }
 .login-card .login-btn-label { display: block; transition: opacity .2s ease, transform .3s ease; }
 .login-card .login-btn-spin {
-  position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, .35); border-top-color: var(--c-white); opacity: 0; transform: scale(.4);
+  position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; color: var(--c-white); opacity: 0; transform: scale(.4);
   transition: opacity .25s ease .15s, transform .3s ease .15s;
 }
+.login-card .login-btn-spin svg { display: block; width: 100%; height: 100%; }
 .login-card .login-btn.is-loading { width: 50px; border-radius: 25px; opacity: 1; cursor: progress; transform: none; }
 .login-card .login-btn.is-loading .login-btn-label { opacity: 0; transform: scale(.6); }
-.login-card .login-btn.is-loading .login-btn-spin { opacity: 1; transform: scale(1); animation: login-btn-rot .8s linear infinite .45s; }
+.login-card .login-btn.is-loading .login-btn-spin { opacity: 1; transform: scale(1); }
 @media (prefers-reduced-motion: reduce) { .login-card .login-btn, .login-card .login-btn-label, .login-card .login-btn-spin { transition-duration: .01s; transition-delay: 0s; } }
 
 /* Hanya border isian: hijau jika benar, merah jika salah (latar tetap kaca) */
@@ -1068,8 +1068,8 @@ html.dark .tt-body { box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .7), 0 0 0 1px r
 html.dark .leave-overlay { background: rgba(8,12,20,.55); color: #8ec5ee; }
 
 /* Overlay keluar: lingkaran biru berisi spinner + status, sama seperti proses masuk */
-.lo-circle { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(180deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px -8px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.3); animation: lo-pop .35s cubic-bezier(.22,1,.36,1) both; }
-.lo-circle > span { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: login-spin .8s linear infinite; }
+.lo-ring { width: 64px; height: 64px; color: #3b82f6; animation: lo-pop .35s cubic-bezier(.22,1,.36,1) both; }
+html.dark .lo-ring { color: #7db4ff; }
 .lo-status { margin-top: 18px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-base-plus, 14px); color: var(--c-heading); animation: lo-in .3s ease both; }
 .lo-status .ok { color: #22c55e; font-size: 18px; line-height: 1; display: inline-flex; }
 @keyframes lo-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1118,3 +1118,17 @@ html.dark .login-welcome-glow i { opacity: 1; }
 @keyframes lw-b { 0% { transform: translate(0, 0) scale(1.1); } 100% { transform: translate(-12vmax, -9vmax) scale(.9); } }
 @keyframes lw-c { 0% { transform: translate(-8vmax, 3vmax) scale(.9); } 100% { transform: translate(8vmax, -5vmax) scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .login-welcome-glow i { animation: none; } }
+
+/* Sambungan layar sambutan → dashboard: cahaya biru meredup dulu, lalu seluruh lapisan memudar. */
+.wf-wrap { display: contents; }
+.wf-wrap .login-welcome { pointer-events: none; animation: wf-out .5s ease forwards !important; }
+.wf-wrap .login-welcome-glow { animation: wf-glow .5s ease forwards; }
+.fl-static .fl-r { animation: none; stroke-dashoffset: 0; }
+.fl-static .fl-dot { animation: none; transform: scale(1); }
+@keyframes wf-out { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wf-glow { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Cincin pemuatan (login & keluar): jalur tipis redup + busur berujung bulat yang berputar. */
+.ring-track { stroke: currentColor; opacity: .2; }
+.ring-arc { stroke: currentColor; stroke-linecap: round; stroke-dasharray: 26 74; animation: ring-spin 1s linear infinite; transform-origin: 50% 50%; }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
