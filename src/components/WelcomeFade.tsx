@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 // Menyambung layar sambutan login ke dashboard: tampilan yang sama muncul sekejap lalu cahaya dan layar memudar bersamaan (0,5 detik) hingga dashboard terlihat.
 export default function WelcomeFade() {
+  const [go, setGo] = useState(false);
   const [d, setD] = useState<{ name: string; lang: string } | null>(null);
   useEffect(() => {
     try {
@@ -11,14 +12,22 @@ export default function WelcomeFade() {
       if (!raw) return;
       sessionStorage.removeItem('fanos_welcome_fade');
       setD(JSON.parse(raw));
-      const t = setTimeout(() => setD(null), 600);
-      return () => clearTimeout(t);
+      // Layar sambutan bertahan sampai kerangka pemuatan (skeleton) hilang, lalu memudar 0,5 detik.
+      const t0 = Date.now();
+      let t2: ReturnType<typeof setTimeout>;
+      const iv = setInterval(() => {
+        if (document.querySelector('.sk-wrap') && Date.now() - t0 < 8000) return;
+        clearInterval(iv);
+        setGo(true);
+        t2 = setTimeout(() => setD(null), 600);
+      }, 60);
+      return () => { clearInterval(iv); clearTimeout(t2); };
     } catch {}
   }, []);
   if (!d) return null;
   const en = d.lang === 'en';
   return (
-    <div className="login-page wf-wrap" aria-hidden="true" data-no-i18n>
+    <div className={`login-page wf-wrap${go ? ' wf-go' : ''}`} aria-hidden="true" data-no-i18n>
       <div className="login-welcome">
         <div className="login-welcome-glow"><i /><i /><i /></div>
         <svg className="fl-logo fl-static" viewBox="0 0 1848 1853">

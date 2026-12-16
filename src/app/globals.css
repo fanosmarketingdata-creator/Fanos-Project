@@ -926,7 +926,8 @@ html[data-dock='bottom'] .ai-card.ai-leave { animation-name: ai-fall-top; }
 .login-card .login-btn.is-loading { width: 50px; border-radius: 25px; opacity: 1; cursor: progress; transform: none; }
 .login-card .login-btn.is-loading .login-btn-label { opacity: 0; transform: scale(.6); }
 .login-card .login-btn.is-loading, .login-card .login-btn.is-loading:hover { background: transparent !important; box-shadow: none !important; }
-.login-card .login-btn.is-loading .login-btn-spin { opacity: 1; transform: scale(1); width: 50px; height: 50px; margin: -25px 0 0 -25px; color: #7db4ff; }
+.login-card .login-btn.is-loading .login-btn-spin { opacity: 1; transform: scale(1); width: 36px; height: 36px; margin: -18px 0 0 -18px; color: #2563eb; }
+html.dark .login-card .login-btn.is-loading .login-btn-spin { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .login-card .login-btn, .login-card .login-btn-label, .login-card .login-btn-spin { transition-duration: .01s; transition-delay: 0s; } }
 
 /* Hanya border isian: hijau jika benar, merah jika salah (latar tetap kaca) */
@@ -1069,8 +1070,8 @@ html.dark .tt-body { box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .7), 0 0 0 1px r
 html.dark .leave-overlay { background: rgba(8,12,20,.55); color: #8ec5ee; }
 
 /* Overlay keluar: lingkaran biru berisi spinner + status, sama seperti proses masuk */
-.lo-ring { width: 64px; height: 64px; color: #3b82f6; animation: lo-pop .35s cubic-bezier(.22,1,.36,1) both; }
-html.dark .lo-ring { color: #7db4ff; }
+.lo-ring { width: 44px; height: 44px; color: #2563eb; animation: lo-pop .35s cubic-bezier(.22,1,.36,1) both; }
+html.dark .lo-ring { color: #fff; }
 .lo-status { margin-top: 18px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-base-plus, 14px); color: var(--c-heading); animation: lo-in .3s ease both; }
 .lo-status .ok { color: #22c55e; font-size: 18px; line-height: 1; display: inline-flex; }
 @keyframes lo-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1122,8 +1123,9 @@ html.dark .login-welcome-glow i { opacity: 1; }
 
 /* Sambungan layar sambutan → dashboard: cahaya biru meredup dulu, lalu seluruh lapisan memudar. */
 .wf-wrap { display: contents; }
-.wf-wrap .login-welcome { pointer-events: none; animation: wf-out .5s ease forwards !important; }
-.wf-wrap .login-welcome-glow { animation: wf-glow .5s ease forwards; }
+.wf-wrap .login-welcome { pointer-events: none; animation: none !important; }
+.wf-wrap.wf-go .login-welcome { animation: wf-out .5s ease forwards !important; }
+.wf-wrap.wf-go .login-welcome-glow { animation: wf-glow .5s ease forwards; }
 .fl-static .fl-r { animation: none; stroke-dashoffset: 0; }
 .fl-static .fl-dot { animation: none; transform: scale(1); }
 @keyframes wf-out { 0% { opacity: 1; } 100% { opacity: 0; } }
