@@ -925,7 +925,8 @@ html[data-dock='bottom'] .ai-card.ai-leave { animation-name: ai-fall-top; }
 .login-card .login-btn-spin svg { display: block; width: 100%; height: 100%; }
 .login-card .login-btn.is-loading { width: 50px; border-radius: 25px; opacity: 1; cursor: progress; transform: none; }
 .login-card .login-btn.is-loading .login-btn-label { opacity: 0; transform: scale(.6); }
-.login-card .login-btn.is-loading .login-btn-spin { opacity: 1; transform: scale(1); }
+.login-card .login-btn.is-loading, .login-card .login-btn.is-loading:hover { background: transparent !important; box-shadow: none !important; }
+.login-card .login-btn.is-loading .login-btn-spin { opacity: 1; transform: scale(1); width: 50px; height: 50px; margin: -25px 0 0 -25px; color: #7db4ff; }
 @media (prefers-reduced-motion: reduce) { .login-card .login-btn, .login-card .login-btn-label, .login-card .login-btn-spin { transition-duration: .01s; transition-delay: 0s; } }
 
 /* Hanya border isian: hijau jika benar, merah jika salah (latar tetap kaca) */
@@ -1113,7 +1114,7 @@ html.dark .login-page .fl-logo { --fl1: #ffffff; --fl2: #8aa9f8; --fl3: #2cc4b5;
 html.dark .login-welcome-glow i { opacity: 1; }
 .login-welcome-glow i:nth-child(1) { width: 60vmax; height: 60vmax; left: -18vmax; top: -22vmax; background: radial-gradient(circle, var(--c-accent) 0%, transparent 68%); animation: lw-a 9s ease-in-out infinite alternate; }
 .login-welcome-glow i:nth-child(2) { width: 54vmax; height: 54vmax; right: -20vmax; bottom: -22vmax; background: radial-gradient(circle, var(--c-accent-strong) 0%, transparent 68%); animation: lw-b 11s ease-in-out infinite alternate; }
-.login-welcome-glow i:nth-child(3) { width: 36vmax; height: 36vmax; left: 32%; top: 30%; opacity: .3; background: radial-gradient(circle, #60a5fa 0%, transparent 70%); animation: lw-c 8s ease-in-out infinite alternate; }
+.login-welcome-glow i:nth-child(3) { display: none; }
 @keyframes lw-a { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(14vmax, 10vmax) scale(1.2); } }
 @keyframes lw-b { 0% { transform: translate(0, 0) scale(1.1); } 100% { transform: translate(-12vmax, -9vmax) scale(.9); } }
 @keyframes lw-c { 0% { transform: translate(-8vmax, 3vmax) scale(.9); } 100% { transform: translate(8vmax, -5vmax) scale(1.2); } }
