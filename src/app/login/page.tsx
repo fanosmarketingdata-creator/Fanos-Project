@@ -21,6 +21,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [emailErr, setEmailErr] = useState('');
   const [phase, setPhase] = useState('');
+  const [welcome, setWelcome] = useState<string | null>(null); // layar sambutan setelah berhasil masuk
   // Status kolom (hijau/merah) hanya muncul setelah tombol Masuk diklik.
   const [emailSt, setEmailSt] = useState<'' | 'ok' | 'bad'>('');
   const [passSt, setPassSt] = useState<'' | 'ok' | 'bad'>('');
@@ -94,7 +95,17 @@ export default function LoginPage() {
       setPassSt('ok');
       setPhase('Kata sandi benar');
       await wait(700);
-      setPhase('Membuka dashboard...');
+      // Layar sambutan: "Hi, nama" + bilah pemuatan sampai dashboard terbuka.
+      let first = '';
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const { data: prof } = await supabase.from('profiles').select('full_name').eq('id', user.id).single();
+          first = String(prof?.full_name ?? '').trim().split(/\s+/)[0] ?? '';
+        }
+      } catch {}
+      setPhase('');
+      setWelcome(first || (lang === 'en' ? 'there' : 'Anda'));
       // Tombol tetap berputar sampai dashboard terbuka.
       let dest = '/dashboard';
       try {
@@ -114,6 +125,21 @@ export default function LoginPage() {
     <div className="login-page login-split">
       <FigmaCursor name="Tamu" />
       <UpdateAnnouncementModal />
+    {welcome !== null && (
+      <div className="login-welcome" role="status" aria-live="polite" data-no-i18n>
+        <div className="login-welcome-glow" aria-hidden="true"><i /><i /><i /></div>
+        <svg className="fl-logo" viewBox="0 0 1848 1853" aria-hidden="true">
+          <g transform="rotate(-90 921 450)"><circle className="fl-r fl-r1" pathLength="1" cx="921" cy="450" r="390" /></g>
+          <g transform="rotate(-90 1395 925)"><circle className="fl-r fl-r2" pathLength="1" cx="1395" cy="925" r="390" /></g>
+          <g transform="rotate(-90 921 1400)"><circle className="fl-r fl-r3" pathLength="1" cx="921" cy="1400" r="390" /></g>
+          <g transform="rotate(-90 445 925)"><circle className="fl-r fl-r4" pathLength="1" cx="445" cy="925" r="390" /></g>
+          <circle className="fl-dot" cx="921" cy="927" r="102" />
+        </svg>
+        <div className="login-welcome-hi">{lang === 'en' ? 'Hi' : 'Hai'}, {welcome}</div>
+        <div className="login-welcome-sub">{lang === 'en' ? "You're in. Opening your workspace..." : 'Berhasil masuk. Membuka dashboard Anda...'}</div>
+        <div className="login-welcome-bar"><span /></div>
+      </div>
+    )}
       <div className="login-left">
         <div className="login-card">
         <div className="login-image login-logo-top">
@@ -121,7 +147,7 @@ export default function LoginPage() {
           <img src="/logo-fouralist.png" alt="Fouralist" className="logo-light" />
           <img src="/logo-fouralist-dark.png" alt="Fouralist" className="logo-dark" />
         </div>
-        <div className="login-container">
+        <div className="login-container" style={welcome !== null ? { display: 'none' } : undefined}>
           <h1 className="login-title">Selamat Datang</h1>
           <p className="login-sub">Silakan masuk dengan email dan kata sandi Anda</p>
           <div className="login-content">

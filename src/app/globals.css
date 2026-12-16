@@ -1075,3 +1075,46 @@ html.dark .leave-overlay { background: rgba(8,12,20,.55); color: #8ec5ee; }
 @keyframes lo-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes lo-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 html.dark .lo-status { color: #fff; }
+
+/* Layar sambutan setelah login berhasil: "Hi, nama" + bilah pemuatan (tanpa lingkaran). */
+.login-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 8px 28px; animation: login-status-in .45s ease both; }
+.login-welcome-hi { font-size: 26px; font-weight: 700; color: var(--c-heading, #0f172a); letter-spacing: -.3px; }
+.login-welcome-sub { margin-top: 8px; font-size: var(--fs-base); color: var(--c-text-muted, #64748b); }
+.login-welcome-bar { position: relative; width: 100%; max-width: 280px; height: 4px; margin-top: 26px; border-radius: 999px; background: rgba(100, 116, 139, .22); overflow: hidden; }
+.login-welcome-bar span { position: absolute; inset: 0 auto 0 0; width: 8%; border-radius: inherit; background: linear-gradient(90deg, var(--c-accent), var(--c-accent-strong)); animation: login-welcome-fill 6s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes login-welcome-fill { 0% { width: 8%; } 30% { width: 55%; } 100% { width: 94%; } }
+html.dark .login-welcome-hi { color: #fff; }
+html.dark .login-welcome-bar { background: rgba(255, 255, 255, .14); }
+
+/* Logo Fouralist beranimasi (layar sambutan): empat lingkaran digambar, titik tengah muncul, lalu berulang tanpa henti. */
+.fl-logo { width: 32px; height: 32px; overflow: visible; margin-bottom: 18px; --fl1: #0c2a4a; --fl2: #2f6fe0; --fl3: #12a49d; --fl4: #6fd3c8; --fl5: #0c2a4a; }
+html.dark .fl-logo { --fl1: #ffffff; --fl2: #8aa9f8; --fl3: #2cc4b5; --fl4: #b6ece4; --fl5: #ffffff; }
+.fl-r { fill: none; stroke-width: 100; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fl-loop 3.5s cubic-bezier(.65, 0, .25, 1) infinite; }
+.fl-r1 { stroke: var(--fl1); } .fl-r2 { stroke: var(--fl2); animation-delay: .25s; } .fl-r3 { stroke: var(--fl3); animation-delay: .5s; } .fl-r4 { stroke: var(--fl4); animation-delay: .75s; }
+.fl-dot { fill: var(--fl5); transform-box: fill-box; transform-origin: center; transform: scale(0); animation: fl-dot 3.5s cubic-bezier(.3, 1.5, .5, 1) infinite; }
+@keyframes fl-loop { 0% { stroke-dashoffset: 1; } 31.4% { stroke-dashoffset: 0; } 67.1% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@keyframes fl-dot { 0%, 52% { transform: scale(0); } 62% { transform: scale(1); } 69% { transform: scale(1); } 83%, 100% { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .fl-r { animation: none; stroke-dashoffset: 0; } .fl-dot { animation: none; transform: scale(1); } }
+
+/* Layar sambutan: satu halaman penuh, latar putih (light) / gelap (dark) dengan cahaya biru bergerak. Tanpa kotak/kartu. */
+.login-page .login-welcome { position: fixed; inset: 0; z-index: 900; margin: 0; padding: 24px; border-radius: 0; overflow: hidden; isolation: isolate; background: #f6f8fd; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: login-status-in .45s ease both; }
+html.dark .login-page .login-welcome { background: #090c14; }
+.login-page .login-welcome > :not(.login-welcome-glow) { position: relative; z-index: 1; }
+.login-page .login-welcome-hi { color: #0f172a; text-shadow: none; }
+.login-page .login-welcome-sub { color: #475569; }
+.login-page .login-welcome-bar { background: rgba(37, 99, 235, .16); }
+html.dark .login-page .login-welcome-hi { color: #fff; }
+html.dark .login-page .login-welcome-sub { color: rgba(255, 255, 255, .72); }
+html.dark .login-page .login-welcome-bar { background: rgba(255, 255, 255, .16); }
+.login-page .fl-logo { --fl1: #0c2a4a; --fl2: #2f6fe0; --fl3: #12a49d; --fl4: #6fd3c8; --fl5: #0c2a4a; }
+html.dark .login-page .fl-logo { --fl1: #ffffff; --fl2: #8aa9f8; --fl3: #2cc4b5; --fl4: #b6ece4; --fl5: #ffffff; }
+.login-welcome-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.login-welcome-glow i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .7; will-change: transform; }
+html.dark .login-welcome-glow i { opacity: 1; }
+.login-welcome-glow i:nth-child(1) { width: 60vmax; height: 60vmax; left: -18vmax; top: -22vmax; background: radial-gradient(circle, var(--c-accent) 0%, transparent 68%); animation: lw-a 9s ease-in-out infinite alternate; }
+.login-welcome-glow i:nth-child(2) { width: 54vmax; height: 54vmax; right: -20vmax; bottom: -22vmax; background: radial-gradient(circle, var(--c-accent-strong) 0%, transparent 68%); animation: lw-b 11s ease-in-out infinite alternate; }
+.login-welcome-glow i:nth-child(3) { width: 36vmax; height: 36vmax; left: 32%; top: 30%; opacity: .3; background: radial-gradient(circle, #60a5fa 0%, transparent 70%); animation: lw-c 8s ease-in-out infinite alternate; }
+@keyframes lw-a { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(14vmax, 10vmax) scale(1.2); } }
+@keyframes lw-b { 0% { transform: translate(0, 0) scale(1.1); } 100% { transform: translate(-12vmax, -9vmax) scale(.9); } }
+@keyframes lw-c { 0% { transform: translate(-8vmax, 3vmax) scale(.9); } 100% { transform: translate(8vmax, -5vmax) scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .login-welcome-glow i { animation: none; } }
