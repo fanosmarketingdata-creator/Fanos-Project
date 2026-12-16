@@ -112,6 +112,8 @@ export default function LoginPage() {
         const d = JSON.parse(localStorage.getItem('fanos_draft') || 'null');
         if (d?.path && typeof d.path === 'string' && d.path.startsWith('/dashboard') && Date.now() - d.ts < 12 * 3600 * 1000) dest = d.path;
       } catch {}
+      router.prefetch(dest); // siapkan dashboard selagi layar sambutan tampil
+      await new Promise((r) => setTimeout(r, 2000)); // layar sambutan tampil ±2 detik
       router.replace(dest);
       router.refresh();
     } catch {

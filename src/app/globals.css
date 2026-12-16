@@ -1081,8 +1081,8 @@ html.dark .lo-status { color: #fff; }
 .login-welcome-hi { font-size: 26px; font-weight: 700; color: var(--c-heading, #0f172a); letter-spacing: -.3px; }
 .login-welcome-sub { margin-top: 8px; font-size: var(--fs-base); color: var(--c-text-muted, #64748b); }
 .login-welcome-bar { position: relative; width: 100%; max-width: 280px; height: 4px; margin-top: 26px; border-radius: 999px; background: rgba(100, 116, 139, .22); overflow: hidden; }
-.login-welcome-bar span { position: absolute; inset: 0 auto 0 0; width: 8%; border-radius: inherit; background: linear-gradient(90deg, var(--c-accent), var(--c-accent-strong)); animation: login-welcome-fill 6s cubic-bezier(.2, .7, .2, 1) forwards; }
-@keyframes login-welcome-fill { 0% { width: 8%; } 30% { width: 55%; } 100% { width: 94%; } }
+.login-welcome-bar span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--c-accent), var(--c-accent-strong)); animation: login-welcome-fill 7s linear forwards; }
+@keyframes login-welcome-fill { 0% { width: 0; } 29% { width: 88%; } 100% { width: 97%; } }
 html.dark .login-welcome-hi { color: #fff; }
 html.dark .login-welcome-bar { background: rgba(255, 255, 255, .14); }
 
