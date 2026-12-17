@@ -1607,8 +1607,8 @@ html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74,
   .cl-wide-id .sort-id, .cl-wide-id .client-card-id { flex: 0 0 200px; }
 }
 
-/* Pop up pemilih: teks tidak dipotong "..." (kode, nama, dan info boleh turun baris) */
-.cp-modal .client-card-id, .cp-modal .client-card-id > span, .cp-modal .client-card-main .name, .cp-modal .client-card-main .sub, .cp-modal .client-card-meta .val, .cp-modal .client-card-meta .lbl { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+/* Pop up pemilih: kode dokumen tidak pernah dipotong "..."; nama/info tetap boleh dipotong (ada tooltip) */
+.cp-modal .client-card-id, .cp-modal .client-card-id > span { white-space: nowrap; overflow: visible; text-overflow: clip; }
 
 /* Tombol pemilih (Project / Client / Produk) di dalam form: ukuran sama dengan kolom input (mis. tanggal) */
 .fv2-field .pp-trigger { padding: 10px 13px; border-width: 1.5px; border-radius: var(--radius-md); box-sizing: border-box; min-height: 47.5px; font-size: var(--fs-base-plus); }
