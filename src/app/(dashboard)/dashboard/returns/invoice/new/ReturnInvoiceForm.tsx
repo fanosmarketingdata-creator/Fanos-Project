@@ -11,6 +11,7 @@ import WarehouseField from '@/components/registry/WarehouseField';
 import FinanceSelect from '@/components/registry/FinanceSelect';
 import { FvField } from '@/components/registry/RegistryModal';
 import { getReturnableItems, getOrdersForInvoice, getInvoiceFactor, createReturnInvoice, type ReturnableItem } from '../../actions';
+import { dateLong } from '@/lib/format';
 
 type InvoiceOption = { id: string; doc_no: string | null; inv_date: string; grand_total: number; remaining: number; client_name: string };
 type OrderOption = { id: string; doc_no: string | null; return_date: string };
@@ -104,12 +105,12 @@ export default function ReturnInvoiceForm({ invoices }: { invoices: InvoiceOptio
           <FvField label="Credit Note ID"><input value={cnNo} onChange={(e) => setCnNo(e.target.value)} placeholder="Kosongkan untuk otomatis (CN-...)" /></FvField>
           <FvField label="Invoice" required>
             <DocPicker value={invoiceId} onChange={(v) => pickInvoice(v)} placeholder="Cari invoice..."
-              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${new Date(i.inv_date).toLocaleDateString('id-ID')} — Sisa ${rp(i.remaining)}`, meta: [{ label: 'Tanggal', value: new Date(i.inv_date).toLocaleDateString('id-ID') }, { label: 'Sisa', value: rp(i.remaining) }] }))} />
+              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${dateLong(i.inv_date)} — Sisa ${rp(i.remaining)}`, meta: [{ label: 'Tanggal', value: dateLong(i.inv_date) }, { label: 'Sisa', value: rp(i.remaining) }] }))} />
           </FvField>
           <AutoInfo loading={loading} label="Client" value={inv?.client_name} placeholder="Terisi otomatis setelah invoice dipilih" />
           <FvField label="Dari Return Order">
             <DocPicker clearable title="Pilih Return Order" value={orderId} onChange={(v) => pickOrder(v || NONE)} placeholder="Tanpa Return Order (retur langsung)"
-              options={[{ value: NONE, label: 'Tanpa Return Order (retur langsung)' }, ...orders.map((o) => ({ value: o.id, label: o.doc_no || '-', sub: new Date(o.return_date).toLocaleDateString('id-ID') }))]} disabled={!invoiceId} />
+              options={[{ value: NONE, label: 'Tanpa Return Order (retur langsung)' }, ...orders.map((o) => ({ value: o.id, label: o.doc_no || '-', sub: dateLong(o.return_date) }))]} disabled={!invoiceId} />
           </FvField>
           <FvField label="Tanggal Retur" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>
         </div>

@@ -11,6 +11,7 @@ import { FvField } from '@/components/registry/RegistryModal';
 import FvSelect from '@/components/registry/FvSelect';
 import { PACKAGE_TYPES, calcCbm, packageSummary } from '@/lib/packing';
 import { getPackingItems, createPackingList } from '../actions';
+import { dateLong } from '@/lib/format';
 
 type SOOption = { id: string; doc_no: string; so_date: string; client_name: string };
 type Pack = { package_type: string; units_per_package: number; net_weight: number; gross_weight: number; l: number; w: number; h: number };
@@ -108,7 +109,7 @@ export default function NewPackingForm({ salesOrders }: { salesOrders: SOOption[
           <FvField label="Packing List ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (PL-...)" /></FvField>
           <FvField label="Sales Order (VERIFIED)" required>
             <DocPicker value={soId} onChange={(v) => pick(v)} placeholder="Cari Sales Order..."
-              options={salesOrders.map((s) => ({ value: s.id, label: `${s.doc_no || '-'} — ${s.client_name}`, sub: new Date(s.so_date).toLocaleDateString('id-ID'), meta: [{ label: 'Tanggal', value: new Date(s.so_date).toLocaleDateString('id-ID') }] }))} />
+              options={salesOrders.map((s) => ({ value: s.id, label: `${s.doc_no || '-'} — ${s.client_name}`, sub: dateLong(s.so_date), meta: [{ label: 'Tanggal', value: dateLong(s.so_date) }] }))} />
           </FvField>
           <AutoInfo loading={loading} label="Nama Project" value={projectName} placeholder="Terisi otomatis setelah Sales Order dipilih" icon="fi fi-rr-briefcase" />
           <AutoInfo loading={loading} label="Client" value={clientName} placeholder="Terisi otomatis setelah Sales Order dipilih" />

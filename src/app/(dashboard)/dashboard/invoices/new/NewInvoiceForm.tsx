@@ -13,6 +13,7 @@ import type { ProductOption } from '@/components/ProductPicker';
 import type { SOEdits } from '@/lib/so-types';
 import { getSalesOrderFull } from '../../sales-orders/actions';
 import { createInvoiceFromSO } from '../actions';
+import { dateLong } from '@/lib/format';
 
 export type UninvoicedSO = { id: string; doc_no: string | null; so_date: string; total_amount: number; client_name: string };
 
@@ -96,8 +97,8 @@ export default function NewInvoiceForm({ salesOrders, products }: { salesOrders:
               options={salesOrders.map((so) => ({
                 value: so.id,
                 label: `${so.doc_no || 'SO'} — ${so.client_name}`,
-                sub: `${new Date(so.so_date).toLocaleDateString('id-ID')} — Rp ${so.total_amount.toLocaleString('id-ID')}`,
-                meta: [{ label: 'Tanggal', value: new Date(so.so_date).toLocaleDateString('id-ID') }, { label: 'Total', value: `Rp ${so.total_amount.toLocaleString('id-ID')}` }],
+                sub: `${dateLong(so.so_date)} — Rp ${so.total_amount.toLocaleString('id-ID')}`,
+                meta: [{ label: 'Tanggal', value: dateLong(so.so_date) }, { label: 'Total', value: `Rp ${so.total_amount.toLocaleString('id-ID')}` }],
               }))}
               placeholder="Pilih Sales Order yang belum ditagihkan"
             />

@@ -18,6 +18,7 @@ import SOEditPanel from '@/components/registry/SOEditPanel';
 import type { SOEdits } from '@/lib/so-types';
 import { getSalesOrderFull } from '../../sales-orders/actions';
 import { createManualDelivery, createDeliveryFromSO, type ManualDOItem } from '../actions';
+import { dateLong } from '@/lib/format';
 
 type SOOption = { id: string; doc_no: string; so_date: string; client_name: string };
 type ClientOption = { id: string; project_name: string };
@@ -119,8 +120,8 @@ export default function NewDeliveryForm({ salesOrders, clients, products }: { sa
                 options={salesOrders.map((so) => ({
                   value: so.id,
                   label: `${so.doc_no || 'SO'} — ${so.client_name}`,
-                  sub: new Date(so.so_date).toLocaleDateString('id-ID'),
-                  meta: [{ label: 'Tanggal', value: new Date(so.so_date).toLocaleDateString('id-ID') }],
+                  sub: dateLong(so.so_date),
+                  meta: [{ label: 'Tanggal', value: dateLong(so.so_date) }],
                 }))}
                 placeholder="Cari sales order..."
               />

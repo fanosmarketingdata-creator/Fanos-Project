@@ -11,6 +11,7 @@ import WarehouseField from '@/components/registry/WarehouseField';
 import FvSelect from '@/components/registry/FvSelect';
 import { FvField } from '@/components/registry/RegistryModal';
 import { getReturnableItems, createReturnOrder, type ReturnableItem } from '../../actions';
+import { dateLong } from '@/lib/format';
 
 type InvoiceOption = { id: string; doc_no: string | null; inv_date: string; grand_total: number; client_name: string };
 const rp = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -76,7 +77,7 @@ export default function ReturnOrderForm({ invoices }: { invoices: InvoiceOption[
           </FvField>
           <FvField label="Invoice" required>
             <DocPicker value={invoiceId} onChange={(v) => pick(v)} placeholder="Cari invoice..."
-              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${new Date(i.inv_date).toLocaleDateString('id-ID')} — ${rp(i.grand_total)}`, meta: [{ label: 'Tanggal', value: new Date(i.inv_date).toLocaleDateString('id-ID') }, { label: 'Total', value: rp(i.grand_total) }] }))} />
+              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${dateLong(i.inv_date)} — ${rp(i.grand_total)}`, meta: [{ label: 'Tanggal', value: dateLong(i.inv_date) }, { label: 'Total', value: rp(i.grand_total) }] }))} />
           </FvField>
           <AutoInfo loading={loading} label="Client" value={inv?.client_name} placeholder="Terisi otomatis setelah invoice dipilih" />
           <FvField label="Tanggal Retur" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>

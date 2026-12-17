@@ -9,6 +9,7 @@ import DocFormShell, { Sec } from '@/components/registry/DocFormShell';
 import WarehouseField from '@/components/registry/WarehouseField';
 import { FvField } from '@/components/registry/RegistryModal';
 import { createPurchaseDelivery, getPOReceivable, type Receivable } from '../actions';
+import { dateLong } from '@/lib/format';
 
 type PO = { id: string; doc_no: string; po_date: string; vendor: string };
 const box = { border: '1.5px solid #e5e7eb', borderRadius: 8, padding: '6px 8px', textAlign: 'center' as const, fontSize: 12.5, width: 90 };
@@ -71,7 +72,7 @@ export default function NewReceiptForm({ pos, initialPo }: { pos: PO[]; initialP
           <FvField label="Tanggal Terima" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>
           <FvField label="Purchase Order" required>
             <DocPicker value={poId} onChange={pick} placeholder="Cari PO (status ORDERED)..."
-              options={pos.map((p) => ({ value: p.id, label: `${p.doc_no} — ${p.vendor}`, sub: new Date(p.po_date).toLocaleDateString('id-ID'), meta: [{ label: 'Tanggal', value: new Date(p.po_date).toLocaleDateString('id-ID') }] }))} />
+              options={pos.map((p) => ({ value: p.id, label: `${p.doc_no} — ${p.vendor}`, sub: dateLong(p.po_date), meta: [{ label: 'Tanggal', value: dateLong(p.po_date) }] }))} />
           </FvField>
           <WarehouseField label="Gudang Penerima" value={warehouseId} onChange={setWarehouseId} required />
           <FvField label="No. Surat Jalan Vendor"><input value={vendorDo} onChange={(e) => setVendorDo(e.target.value)} placeholder="Opsional" /></FvField>

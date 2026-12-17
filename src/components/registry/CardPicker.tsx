@@ -79,7 +79,7 @@ export function CardPickModal({
         )}
       </div>
       <div style={{ fontSize: 11.5, color: '#9ca3af', marginBottom: 8 }}>{`${list.length} data`}</div>
-      <div className={`client-card-list${wideId || items.some((i) => i.badge) ? " cl-wide-id" : ""}`} style={{ padding: 0 }}>
+      <div className={`client-card-list cp-modal${wideId || items.some((i) => i.badge) ? " cl-wide-id" : ""}`} style={{ padding: 0 }}>
         {list.length === 0 && <div className="no-data-grid">Data tidak ditemukan</div>}
         {list.map((i) => (
           <div
@@ -91,7 +91,7 @@ export function CardPickModal({
             onKeyDown={(e) => e.key === 'Enter' && !i.disabled && onPick(i.id)}
             style={{ cursor: i.disabled ? 'not-allowed' : 'pointer', opacity: i.disabled ? 0.5 : 1, ...(i.id === selectedId ? { outline: '2px solid #2563eb' } : {}) }}
           >
-            {i.idText !== undefined && <div className="client-card-id"><span style={{ flex: '0 0 62px' }}>{i.idText || '-'}</span>{i.badge && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600" style={{ flex: 'none' }}>{i.badge}</span>}</div>}
+            {i.idText !== undefined && <div className="client-card-id"><span style={{ flex: (i.idText || '').length > 8 ? '0 0 auto' : '0 0 62px', overflow: 'visible' }}>{i.idText || '-'}</span>{i.badge && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600" style={{ flex: 'none' }}>{i.badge}</span>}</div>}
             <div className="client-card-avatar">{i.title.trim().charAt(0).toUpperCase() || '?'}</div>
             <div className="client-card-main has-id">
               <div className="name">{i.title}</div>
