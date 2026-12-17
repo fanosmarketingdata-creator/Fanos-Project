@@ -143,7 +143,7 @@ export default function QuotationForm({
             <FvField label="BOQ Project" required>
               <CardPickButton
                 items={boqProjects.map((b) => ({
-                  id: b.id, title: b.project_name, idText: b.doc_no || '',
+                  id: b.id, title: b.project_name, idText: b.doc_no || '', disabled: b.status === 'DRAFT', badge: b.status === 'DRAFT' ? 'DRAFT' : undefined,
                   meta: [{ label: 'Client', value: b.client_name || '' }, { label: 'Tanggal', value: b.boq_date || '' }, { label: 'Status', value: b.status || '' }],
                 }))}
                 value={boqProjectId}

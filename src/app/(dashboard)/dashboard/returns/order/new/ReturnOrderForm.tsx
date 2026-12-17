@@ -76,7 +76,7 @@ export default function ReturnOrderForm({ invoices }: { invoices: InvoiceOption[
           </FvField>
           <FvField label="Invoice" required>
             <DocPicker value={invoiceId} onChange={(v) => pick(v)} placeholder="Cari invoice..."
-              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${new Date(i.inv_date).toLocaleDateString('id-ID')} — ${rp(i.grand_total)}` }))} />
+              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${new Date(i.inv_date).toLocaleDateString('id-ID')} — ${rp(i.grand_total)}`, meta: [{ label: 'Tanggal', value: new Date(i.inv_date).toLocaleDateString('id-ID') }, { label: 'Total', value: rp(i.grand_total) }] }))} />
           </FvField>
           <AutoInfo loading={loading} label="Client" value={inv?.client_name} placeholder="Terisi otomatis setelah invoice dipilih" />
           <FvField label="Tanggal Retur" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>

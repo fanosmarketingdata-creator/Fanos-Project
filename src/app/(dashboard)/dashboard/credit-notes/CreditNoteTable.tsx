@@ -188,7 +188,7 @@ export default function CreditNoteTable({ initialRows }: { initialRows: CNRow[] 
               {mode.type === 'apply' && (
                 <FvField label="Invoice" required>
                   <DocPicker value={invoiceId} placeholder="Cari invoice..." onChange={(v, o) => { setInvoiceId(v); const inv = invoices.find((i) => i.id === v); if (inv) setAmount(Math.min(inv.remaining, mode.row.amount - mode.row.applied - mode.row.refunded)); void o; }}
-                    options={invoices.map((i) => ({ value: i.id, label: i.doc_no || '-', sub: `Sisa ${rp(i.remaining)}` }))} />
+                    options={invoices.map((i) => ({ value: i.id, label: i.doc_no || '-', sub: `Sisa ${rp(i.remaining)}`, meta: [{ label: 'Sisa', value: rp(i.remaining) }] }))} />
                 </FvField>
               )}
               <FvField label="Tanggal" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>

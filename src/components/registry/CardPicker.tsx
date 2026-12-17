@@ -48,11 +48,12 @@ export function CardPickButton({
   );
 }
 
-function CardPickModal({
-  items, selectedId, title, icon, searchPlaceholder, onPick, onClose, onAdd, addLabel,
+export function CardPickModal({
+  items, selectedId, title, icon, searchPlaceholder, onPick, onClose, onAdd, addLabel, onClear, wideId,
 }: {
   items: PickItem[]; selectedId: string; title: string; icon: string; searchPlaceholder?: string;
   onPick: (id: string) => void; onClose: () => void; onAdd?: () => void; addLabel?: string;
+  onClear?: () => void; wideId?: boolean;
 }) {
   const [q, setQ] = useState('');
   const list = useMemo(() => {
@@ -66,6 +67,11 @@ function CardPickModal({
         <div className="fv2-field" style={{ flex: 1, minWidth: 200 }}>
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchPlaceholder ?? 'Cari...'} />
         </div>
+        {onClear && (
+          <button type="button" className="btn btn-secondary" onClick={onClear} style={{ whiteSpace: 'nowrap' }}>
+            <i className="fi fi-rr-cross-small" /> Kosongkan pilihan
+          </button>
+        )}
         {onAdd && (
           <button type="button" className="btn btn-primary" onClick={onAdd} style={{ whiteSpace: 'nowrap' }}>
             <i className="fi fi-rr-plus" /> {addLabel ?? 'Baru'}
@@ -73,7 +79,7 @@ function CardPickModal({
         )}
       </div>
       <div style={{ fontSize: 11.5, color: '#9ca3af', marginBottom: 8 }}>{`${list.length} data`}</div>
-      <div className={`client-card-list${items.some((i) => i.badge) ? " cl-wide-id" : ""}`} style={{ padding: 0 }}>
+      <div className={`client-card-list${wideId || items.some((i) => i.badge) ? " cl-wide-id" : ""}`} style={{ padding: 0 }}>
         {list.length === 0 && <div className="no-data-grid">Data tidak ditemukan</div>}
         {list.map((i) => (
           <div

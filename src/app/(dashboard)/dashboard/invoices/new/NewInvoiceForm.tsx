@@ -97,6 +97,7 @@ export default function NewInvoiceForm({ salesOrders, products }: { salesOrders:
                 value: so.id,
                 label: `${so.doc_no || 'SO'} — ${so.client_name}`,
                 sub: `${new Date(so.so_date).toLocaleDateString('id-ID')} — Rp ${so.total_amount.toLocaleString('id-ID')}`,
+                meta: [{ label: 'Tanggal', value: new Date(so.so_date).toLocaleDateString('id-ID') }, { label: 'Total', value: `Rp ${so.total_amount.toLocaleString('id-ID')}` }],
               }))}
               placeholder="Pilih Sales Order yang belum ditagihkan"
             />

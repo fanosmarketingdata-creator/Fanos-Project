@@ -104,7 +104,7 @@ export default function ReturnInvoiceForm({ invoices }: { invoices: InvoiceOptio
           <FvField label="Credit Note ID"><input value={cnNo} onChange={(e) => setCnNo(e.target.value)} placeholder="Kosongkan untuk otomatis (CN-...)" /></FvField>
           <FvField label="Invoice" required>
             <DocPicker value={invoiceId} onChange={(v) => pickInvoice(v)} placeholder="Cari invoice..."
-              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${new Date(i.inv_date).toLocaleDateString('id-ID')} — Sisa ${rp(i.remaining)}` }))} />
+              options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${new Date(i.inv_date).toLocaleDateString('id-ID')} — Sisa ${rp(i.remaining)}`, meta: [{ label: 'Tanggal', value: new Date(i.inv_date).toLocaleDateString('id-ID') }, { label: 'Sisa', value: rp(i.remaining) }] }))} />
           </FvField>
           <AutoInfo loading={loading} label="Client" value={inv?.client_name} placeholder="Terisi otomatis setelah invoice dipilih" />
           <FvField label="Dari Return Order">

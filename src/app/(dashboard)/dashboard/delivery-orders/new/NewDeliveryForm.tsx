@@ -120,6 +120,7 @@ export default function NewDeliveryForm({ salesOrders, clients, products }: { sa
                   value: so.id,
                   label: `${so.doc_no || 'SO'} — ${so.client_name}`,
                   sub: new Date(so.so_date).toLocaleDateString('id-ID'),
+                  meta: [{ label: 'Tanggal', value: new Date(so.so_date).toLocaleDateString('id-ID') }],
                 }))}
                 placeholder="Cari sales order..."
               />

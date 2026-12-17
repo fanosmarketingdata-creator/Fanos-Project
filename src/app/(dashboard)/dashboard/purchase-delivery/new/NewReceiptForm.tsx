@@ -71,7 +71,7 @@ export default function NewReceiptForm({ pos, initialPo }: { pos: PO[]; initialP
           <FvField label="Tanggal Terima" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>
           <FvField label="Purchase Order" required>
             <DocPicker value={poId} onChange={pick} placeholder="Cari PO (status ORDERED)..."
-              options={pos.map((p) => ({ value: p.id, label: `${p.doc_no} — ${p.vendor}`, sub: new Date(p.po_date).toLocaleDateString('id-ID') }))} />
+              options={pos.map((p) => ({ value: p.id, label: `${p.doc_no} — ${p.vendor}`, sub: new Date(p.po_date).toLocaleDateString('id-ID'), meta: [{ label: 'Tanggal', value: new Date(p.po_date).toLocaleDateString('id-ID') }] }))} />
           </FvField>
           <WarehouseField label="Gudang Penerima" value={warehouseId} onChange={setWarehouseId} required />
           <FvField label="No. Surat Jalan Vendor"><input value={vendorDo} onChange={(e) => setVendorDo(e.target.value)} placeholder="Opsional" /></FvField>

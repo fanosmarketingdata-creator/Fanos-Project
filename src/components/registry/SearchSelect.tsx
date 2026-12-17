@@ -2,7 +2,7 @@
 
 import Select from '@/components/ui/Select';
 
-export type SearchOption = { value: string; label: string; sub?: string; disabled?: boolean };
+export type SearchOption = { value: string; label: string; sub?: string; disabled?: boolean; meta?: { label: string; value: string }[]; badge?: string };
 
 // Dropdown dengan pencarian. Memakai komponen Select yang sama dengan semua dropdown lain
 // supaya tampilannya seragam.

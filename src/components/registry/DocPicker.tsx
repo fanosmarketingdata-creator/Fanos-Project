@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useMemo, useState } from 'react';
 import type { SearchOption } from './SearchSelect';
+import { CardPickModal, type PickItem } from './CardPicker';
 
 // Pemilih dokumen sumber (Quotation, Sales Order, Invoice, PO, dst.) dalam bentuk pop up.
 // API sama dengan SearchSelect supaya mudah dipertukarkan.
@@ -24,26 +24,17 @@ export default function DocPicker({
   clearable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
   const selected = options.find((o) => o.value === value);
   const heading = title ?? (/^Cari /i.test(placeholder) ? 'Pilih ' + placeholder.replace(/^Cari\s+/i, '').replace(/\.{3}$/, '') : 'Pilih data');
 
-  useEffect(() => {
-    if (!open) return;
-    setQ('');
-    const t = setTimeout(() => inputRef.current?.focus(), 30);
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
-    window.addEventListener('keydown', onKey, true);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { clearTimeout(t); window.removeEventListener('keydown', onKey, true); document.body.style.overflow = prev; };
-  }, [open]);
-
-  const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return s ? options.filter((o) => `${o.label} ${o.sub ?? ''}`.toLowerCase().includes(s)) : options;
-  }, [q, options]);
+  // Bentuk kartu: "NO-DOK — Nama" dipecah menjadi kode (kiri) dan nama; info tambahan menjadi kolom meta.
+  const items = useMemo<PickItem[]>(() => options.map((o) => {
+    const i = o.label.indexOf(' — ');
+    const idText = i > 0 ? o.label.slice(0, i) : o.label;
+    const title = i > 0 ? o.label.slice(i + 3) : o.label;
+    const meta = o.meta ?? (o.sub ? [{ label: 'Info', value: o.sub }] : []);
+    return { id: o.value, title, idText, meta, disabled: o.disabled, badge: o.badge };
+  }), [options]);
 
   function pick(o: SearchOption) {
     if (o.disabled) return;
@@ -66,39 +57,18 @@ export default function DocPicker({
         </span>
         <i className="fi fi-rr-search" />
       </button>
-      {open && typeof document !== 'undefined' && createPortal(
-        <div className="dp-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-          <div className="dp-modal" role="dialog" aria-modal="true">
-            <div className="dp-head">
-              <strong>{heading}</strong>
-              <button type="button" className="dp-x" onClick={() => setOpen(false)} aria-label="Tutup"><i className="fi fi-rr-cross-small" /></button>
-            </div>
-            <div className="dp-search">
-              <i className="fi fi-rr-search" />
-              <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} />
-            </div>
-            <div className="dp-list">
-              {clearable && value && (
-                <button type="button" className="dp-row dp-clear" onClick={() => { onChange('', { value: '', label: '' }); setOpen(false); }}>
-                  <span className="dp-row-main">Kosongkan pilihan</span>
-                </button>
-              )}
-              {list.length === 0 ? (
-                <div className="dp-empty">Tidak ada data yang cocok</div>
-              ) : (
-                list.map((o) => (
-                  <button type="button" key={o.value} disabled={o.disabled} className={`dp-row${o.value === value ? ' on' : ''}`} onClick={() => pick(o)}>
-                    <span className="dp-row-main">{o.label}</span>
-                    {o.sub && <span className="dp-row-sub">{o.sub}</span>}
-                    {o.value === value && <i className="fi fi-rr-check dp-tick" />}
-                  </button>
-                ))
-              )}
-            </div>
-            <div className="dp-foot">{list.length} data</div>
-          </div>
-        </div>,
-        document.body
+      {open && (
+        <CardPickModal
+          items={items}
+          selectedId={value}
+          title={heading}
+          icon="fi fi-rr-document"
+          searchPlaceholder={placeholder}
+          wideId
+          onClose={() => setOpen(false)}
+          onClear={clearable && value ? () => { onChange('', { value: '', label: '' }); setOpen(false); } : undefined}
+          onPick={(id) => { const o = options.find((x) => x.value === id); if (o) pick(o); }}
+        />
       )}
     </>
   );

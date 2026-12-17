@@ -5,7 +5,7 @@ import RowActions from '@/components/ui/RowActions';
 import { useToast } from '@/components/Toast';
 import RegistryCard from '@/components/registry/RegistryCard';
 import { FormModal, DeleteModal, FvField } from '@/components/registry/RegistryModal';
-import DocPicker from '@/components/registry/DocPicker';
+import { CardPickButton } from '@/components/registry/CardPicker';
 import { saveLightingSpec, syncLightingSpec, deleteLightingSpec, getBOQSynthesis } from './actions';
 
 export type SpecItemRow = {
@@ -30,7 +30,7 @@ export type SpecRow = {
   items: SpecItemRow[];
   outdated: boolean;
 };
-export type BoqOption = { value: string; label: string };
+export type BoqOption = { value: string; label: string; project_name: string; doc_no: string; boq_date: string; status: string; client: string };
 
 const FLAG_META = {
   new: { label: 'Item baru di BOQ', bg: '#dbeafe', color: '#1d4ed8' },
@@ -242,7 +242,18 @@ export default function LightingSpecTable({ initialRows, boqOptions }: { initial
                 {editId ? (
                   <input value={current?.project_name ?? ''} readOnly />
                 ) : (
-                  <DocPicker value={boqId} onChange={(v) => pickBoq(v)} options={boqOptions} placeholder="Cari BOQ Project..." />
+                  <CardPickButton
+                    items={boqOptions.map((b) => ({
+                      id: b.value, title: b.project_name, idText: b.doc_no, disabled: b.status === 'DRAFT', badge: b.status === 'DRAFT' ? 'DRAFT' : undefined,
+                      meta: [{ label: 'Client', value: b.client }, { label: 'Tanggal', value: b.boq_date }, { label: 'Status', value: b.status }],
+                    }))}
+                    value={boqId}
+                    placeholder="Pilih BOQ Project..."
+                    title="Pilih BOQ Project"
+                    icon="fi fi-rr-briefcase"
+                    searchPlaceholder="Cari nama atau kode BOQ Project..."
+                    onSelect={(v) => pickBoq(v)}
+                  />
                 )}
               </FvField>
               <FvField label="Notes">

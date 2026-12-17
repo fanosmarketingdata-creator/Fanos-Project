@@ -16,7 +16,7 @@ export default async function LightingSpecificationPage() {
     .order('updated_at', { ascending: false })).data ?? [];
   const boqs = orThrow(await supabase
     .from('boq_projects')
-    .select('id, project_name, status, clients(company, project_name)')
+    .select('id, doc_no, project_name, boq_date, status, clients(company, project_name)')
     .neq('status', 'CANCELLED')
     .order('created_at', { ascending: false })).data ?? [];
 
@@ -77,7 +77,15 @@ export default async function LightingSpecificationPage() {
     .filter((b) => !used.has(b.id as string))
     .map((b) => {
       const c = b.clients as unknown as { company: string | null; project_name: string } | null;
-      return { value: b.id as string, label: `${b.project_name}${c ? ' — ' + (c.company || c.project_name) : ''}` };
+      return {
+        value: b.id as string,
+        label: `${b.project_name}${c ? ' — ' + (c.company || c.project_name) : ''}`,
+        project_name: b.project_name as string,
+        doc_no: (b.doc_no as string | null) ?? '',
+        boq_date: (b.boq_date as string | null) ?? '',
+        status: (b.status as string | null) ?? '',
+        client: c ? (c.company || c.project_name) : '',
+      };
     });
 
   return <LightingSpecTable initialRows={rows} boqOptions={options} />;
