@@ -5,7 +5,7 @@ import RowActions from '@/components/ui/RowActions';
 import { useToast } from '@/components/Toast';
 import RegistryCard from '@/components/registry/RegistryCard';
 import { FormModal, DeleteModal, FvField } from '@/components/registry/RegistryModal';
-import FvSelect from '@/components/registry/FvSelect';
+import DocPicker from '@/components/registry/DocPicker';
 import { saveLightingSpec, syncLightingSpec, deleteLightingSpec, getBOQSynthesis } from './actions';
 
 export type SpecItemRow = {
@@ -242,7 +242,7 @@ export default function LightingSpecTable({ initialRows, boqOptions }: { initial
                 {editId ? (
                   <input value={current?.project_name ?? ''} readOnly />
                 ) : (
-                  <FvSelect value={boqId} onChange={pickBoq} options={boqOptions} placeholder="Cari BOQ Project..." />
+                  <DocPicker value={boqId} onChange={(v) => pickBoq(v)} options={boqOptions} placeholder="Cari BOQ Project..." />
                 )}
               </FvField>
               <FvField label="Notes">
