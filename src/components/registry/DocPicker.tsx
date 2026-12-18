@@ -29,10 +29,12 @@ export default function DocPicker({
 
   // Bentuk kartu: "NO-DOK — Nama" dipecah menjadi kode (kiri) dan nama; info tambahan menjadi kolom meta.
   const items = useMemo<PickItem[]>(() => options.map((o) => {
-    const i = o.label.indexOf(' — ');
-    const idText = i > 0 ? o.label.slice(0, i) : o.label;
-    const title = i > 0 ? o.label.slice(i + 3) : o.label;
-    const meta = o.meta ?? (o.sub ? [{ label: 'Info', value: o.sub }] : []);
+    // "NO-DOK — Nama" atau "NO-DOK · Nama · Status": bagian pertama = kode, kedua = nama, sisanya = info.
+    const dot = o.label.includes(' · ');
+    const parts = dot ? o.label.split(' · ') : (() => { const k = o.label.indexOf(' — '); return k > 0 ? [o.label.slice(0, k), o.label.slice(k + 3)] : [o.label]; })();
+    const idText = parts[0];
+    const title = parts.length > 1 ? parts[1] : parts[0];
+    const meta = o.meta ?? (parts.length > 2 ? [{ label: 'Status', value: parts.slice(2).join(' · ') }] : o.sub ? [{ label: 'Info', value: o.sub }] : []);
     return { id: o.value, title, idText, meta, disabled: o.disabled, badge: o.badge };
   }), [options]);
 

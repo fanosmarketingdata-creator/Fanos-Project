@@ -1100,8 +1100,8 @@ html.dark .fl-logo { --fl1: #ffffff; --fl2: #8aa9f8; --fl3: #2cc4b5; --fl4: #b6e
 @media (prefers-reduced-motion: reduce) { .fl-r { animation: none; stroke-dashoffset: 0; } .fl-dot { animation: none; transform: scale(1); } }
 
 /* Layar sambutan: satu halaman penuh, latar putih (light) / gelap (dark) dengan cahaya biru bergerak. Tanpa kotak/kartu. */
-.login-page .login-welcome { position: fixed; inset: 0; z-index: 900; margin: 0; padding: 24px; border-radius: 0; overflow: hidden; isolation: isolate; background: #f6f8fd; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: login-status-in .45s ease both; }
-html.dark .login-page .login-welcome { background: #090c14; }
+.login-page .login-welcome { position: fixed; inset: 0; z-index: 900; margin: 0; padding: 24px; border-radius: 0; overflow: hidden; isolation: isolate; background: #f6f8fc; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: login-status-in .45s ease both; }
+html.dark .login-page .login-welcome { background: #090a10; }
 .login-page .login-welcome > :not(.login-welcome-glow) { position: relative; z-index: 1; }
 .login-page .login-welcome-hi { color: #0f172a; text-shadow: none; }
 .login-page .login-welcome-sub { color: #475569; }
@@ -1117,6 +1117,12 @@ html.dark .login-welcome-glow i { opacity: 1; }
 .login-welcome-glow i:nth-child(1) { width: 60vmax; height: 60vmax; left: -18vmax; top: -22vmax; background: radial-gradient(circle, var(--c-accent) 0%, transparent 68%); animation: lw-a 9s ease-in-out infinite alternate; }
 .login-welcome-glow i:nth-child(2) { width: 54vmax; height: 54vmax; right: -20vmax; bottom: -22vmax; background: radial-gradient(circle, var(--c-accent-strong) 0%, transparent 68%); animation: lw-b 11s ease-in-out infinite alternate; }
 .login-welcome-glow i:nth-child(3) { display: none; }
+/* Warna cahaya disamakan dengan latar dashboard: kiri-atas biru, kanan-bawah merah (gelap); biru kelabu pucat (terang). */
+html.dark .login-welcome-glow i:nth-child(1) { background: radial-gradient(circle, rgb(47, 107, 255) 0%, transparent 68%); }
+html.dark .login-welcome-glow i:nth-child(2) { background: radial-gradient(circle, rgb(255, 77, 79) 0%, transparent 68%); opacity: .8; }
+html:not(.dark) .login-welcome-glow i { opacity: 1; }
+html:not(.dark) .login-welcome-glow i:nth-child(1) { background: radial-gradient(circle, rgb(165, 185, 245) 0%, transparent 68%); }
+html:not(.dark) .login-welcome-glow i:nth-child(2) { background: radial-gradient(circle, rgb(160, 185, 240) 0%, transparent 68%); }
 @keyframes lw-a { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(14vmax, 10vmax) scale(1.2); } }
 @keyframes lw-b { 0% { transform: translate(0, 0) scale(1.1); } 100% { transform: translate(-12vmax, -9vmax) scale(.9); } }
 @keyframes lw-c { 0% { transform: translate(-8vmax, 3vmax) scale(.9); } 100% { transform: translate(8vmax, -5vmax) scale(1.2); } }
