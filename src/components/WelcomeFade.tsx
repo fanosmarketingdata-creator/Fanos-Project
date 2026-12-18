@@ -3,28 +3,38 @@
 import { useEffect, useState } from 'react';
 
 // Menyambung layar sambutan login ke dashboard: tampilan yang sama muncul sekejap lalu cahaya dan layar memudar bersamaan (0,5 detik) hingga dashboard terlihat.
+type WF = { name: string; lang: string; wo: string };
+
+// Dibaca SINKRON saat render pertama (bukan di useEffect) agar layar sambutan sudah menutupi dashboard sejak frame pertama.
+// Bila dibaca di useEffect, dashboard sempat tampil satu-dua frame (terasa di HP) sebelum layar sambutan muncul.
+function readFlag(): WF | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem('fanos_welcome_fade');
+    if (!raw) return null;
+    const j = JSON.parse(raw);
+    // lanjutkan animasi dari fase layar login (bukan mulai ulang); dihitung sekali
+    return { name: j.name, lang: j.lang, wo: `-${Math.max(0, (Date.now() - (j.t || Date.now())) / 1000).toFixed(3)}s` };
+  } catch { return null; }
+}
+
 export default function WelcomeFade() {
   const [go, setGo] = useState(false);
-  const [d, setD] = useState<{ name: string; lang: string; wo: string } | null>(null);
+  const [d, setD] = useState<WF | null>(readFlag);
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem('fanos_welcome_fade');
-      if (!raw) return;
-      sessionStorage.removeItem('fanos_welcome_fade');
-      const j = JSON.parse(raw);
-      // lanjutkan animasi dari fase layar login (bukan mulai ulang); dihitung sekali agar tidak melompat saat render ulang
-      setD({ name: j.name, lang: j.lang, wo: `-${Math.max(0, (Date.now() - (j.t || Date.now())) / 1000).toFixed(3)}s` });
-      // Layar sambutan bertahan sampai kerangka pemuatan (skeleton) hilang, lalu memudar 0,5 detik.
-      const t0 = Date.now();
-      let t2: ReturnType<typeof setTimeout>;
-      const iv = setInterval(() => {
-        if (document.querySelector('.sk-wrap') && Date.now() - t0 < 8000) return;
-        clearInterval(iv);
-        setGo(true);
-        t2 = setTimeout(() => setD(null), 600);
-      }, 60);
-      return () => { clearInterval(iv); clearTimeout(t2); };
-    } catch {}
+    if (!d) return;
+    try { sessionStorage.removeItem('fanos_welcome_fade'); } catch {}
+    // Layar sambutan bertahan sampai kerangka pemuatan (skeleton) hilang, lalu memudar 0,5 detik.
+    const t0 = Date.now();
+    let t2: ReturnType<typeof setTimeout>;
+    const iv = setInterval(() => {
+      if (document.querySelector('.sk-wrap') && Date.now() - t0 < 8000) return;
+      clearInterval(iv);
+      setGo(true);
+      t2 = setTimeout(() => setD(null), 600);
+    }, 60);
+    return () => { clearInterval(iv); clearTimeout(t2); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (!d) return null;
   const en = d.lang === 'en';
