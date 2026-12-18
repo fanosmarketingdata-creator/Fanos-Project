@@ -646,7 +646,7 @@ export default function DashboardShell({
         )}
       </header>
 
-      <main className={`min-w-0 flex-1 p-3 sm:p-4 lg:p-6 print:p-0 ${vertical ? 'lg:w-[calc(100%-68px)] lg:max-w-[calc(100vw-68px)] ' : ''}`}>{children}</main>
+      <main className={`min-w-0 flex-1 p-3 sm:p-4 lg:p-6 print:p-0 ${vertical ? 'lg:w-[calc(100%-92px)] lg:max-w-[calc(100vw-92px)] ' : ''}`}>{children}</main>
     </div>
   );
 }

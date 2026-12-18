@@ -3741,7 +3741,7 @@ html body main .sort-header {
   background-image:
     radial-gradient(60% 45% at 50% 0%, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, 0) 70%),
     radial-gradient(45% 40% at 8% 6%, rgba(165, 185, 245, .75) 0%, rgba(165, 185, 245, 0) 72%),
-    radial-gradient(45% 40% at 95% 98%, rgba(160, 185, 240, .8) 0%, rgba(160, 185, 240, 0) 72%) !important;
+    radial-gradient(45% 40% at 95% 98%, rgba(120, 214, 198, .7) 0%, rgba(120, 214, 198, 0) 72%) !important;
   background-attachment: fixed !important;
   margin-bottom: 0 !important; padding-bottom: 12px !important; box-shadow: none !important; border-radius: 0 !important;
 }
@@ -3750,7 +3750,7 @@ html.dark body main .sort-header {
   background-image:
     radial-gradient(55% 40% at 50% 0%, rgba(47, 107, 255, .28) 0%, rgba(47, 107, 255, 0) 70%),
     radial-gradient(40% 35% at 6% 8%, rgba(47, 107, 255, .24) 0%, rgba(47, 107, 255, 0) 70%),
-    radial-gradient(40% 35% at 96% 98%, rgba(255, 77, 79, .17) 0%, rgba(255, 77, 79, 0) 70%) !important;
+    radial-gradient(40% 35% at 96% 98%, rgba(20, 184, 166, .2) 0%, rgba(20, 184, 166, 0) 70%) !important;
   background-attachment: fixed !important;
 }
 
@@ -3761,7 +3761,7 @@ html.dark body main .sort-header {
     background-image:
       radial-gradient(60% 45% at 50% 0%, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, 0) 70%),
       radial-gradient(45% 40% at 8% 6%, rgba(165, 185, 245, .75) 0%, rgba(165, 185, 245, 0) 72%),
-      radial-gradient(45% 40% at 95% 98%, rgba(160, 185, 240, .8) 0%, rgba(160, 185, 240, 0) 72%) !important;
+      radial-gradient(45% 40% at 95% 98%, rgba(120, 214, 198, .7) 0%, rgba(120, 214, 198, 0) 72%) !important;
     background-attachment: fixed !important;
   }
   html.dark body header[data-nav-pos='top'] {
@@ -3769,7 +3769,7 @@ html.dark body main .sort-header {
     background-image:
       radial-gradient(55% 40% at 50% 0%, rgba(47, 107, 255, .28) 0%, rgba(47, 107, 255, 0) 70%),
       radial-gradient(40% 35% at 6% 8%, rgba(47, 107, 255, .24) 0%, rgba(47, 107, 255, 0) 70%),
-      radial-gradient(40% 35% at 96% 98%, rgba(255, 77, 79, .17) 0%, rgba(255, 77, 79, 0) 70%) !important;
+      radial-gradient(40% 35% at 96% 98%, rgba(20, 184, 166, .2) 0%, rgba(20, 184, 166, 0) 70%) !important;
     background-attachment: fixed !important;
   }
 }

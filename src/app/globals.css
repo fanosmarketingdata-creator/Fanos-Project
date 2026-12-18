@@ -1117,12 +1117,12 @@ html.dark .login-welcome-glow i { opacity: 1; }
 .login-welcome-glow i:nth-child(1) { width: 60vmax; height: 60vmax; left: -18vmax; top: -22vmax; background: radial-gradient(circle, var(--c-accent) 0%, transparent 68%); animation: lw-a 9s ease-in-out infinite alternate; }
 .login-welcome-glow i:nth-child(2) { width: 54vmax; height: 54vmax; right: -20vmax; bottom: -22vmax; background: radial-gradient(circle, var(--c-accent-strong) 0%, transparent 68%); animation: lw-b 11s ease-in-out infinite alternate; }
 .login-welcome-glow i:nth-child(3) { display: none; }
-/* Warna cahaya disamakan dengan latar dashboard: kiri-atas biru, kanan-bawah merah (gelap); biru kelabu pucat (terang). */
+/* Warna cahaya disamakan dengan latar dashboard: warna logo: biru (kiri-atas) dan teal (kanan-bawah). */
 html.dark .login-welcome-glow i:nth-child(1) { background: radial-gradient(circle, rgb(47, 107, 255) 0%, transparent 68%); }
-html.dark .login-welcome-glow i:nth-child(2) { background: radial-gradient(circle, rgb(255, 77, 79) 0%, transparent 68%); opacity: .8; }
+html.dark .login-welcome-glow i:nth-child(2) { background: radial-gradient(circle, rgb(20, 184, 166) 0%, transparent 68%); opacity: .75; }
 html:not(.dark) .login-welcome-glow i { opacity: 1; }
 html:not(.dark) .login-welcome-glow i:nth-child(1) { background: radial-gradient(circle, rgb(165, 185, 245) 0%, transparent 68%); }
-html:not(.dark) .login-welcome-glow i:nth-child(2) { background: radial-gradient(circle, rgb(160, 185, 240) 0%, transparent 68%); }
+html:not(.dark) .login-welcome-glow i:nth-child(2) { background: radial-gradient(circle, rgb(120, 214, 198) 0%, transparent 68%); }
 @keyframes lw-a { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(14vmax, 10vmax) scale(1.2); } }
 @keyframes lw-b { 0% { transform: translate(0, 0) scale(1.1); } 100% { transform: translate(-12vmax, -9vmax) scale(.9); } }
 @keyframes lw-c { 0% { transform: translate(-8vmax, 3vmax) scale(.9); } 100% { transform: translate(8vmax, -5vmax) scale(1.2); } }
