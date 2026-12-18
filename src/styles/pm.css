@@ -204,3 +204,6 @@
 .pm-pick.is-on { border-color: var(--c-primary); background: #eef3ff; color: var(--c-accent-strong); }
 html.dark .pm-pick { background: var(--d-surface-2, #1b2133) !important; color: var(--d-text, var(--c-border-soft)) !important; border-color: var(--d-line, #2c3550) !important; }
 html.dark .pm-pick.is-on { background: rgba(91, 134, 255, .18) !important; border-color: var(--d-blue, #5b86ff) !important; color: #dbe6ff !important; }
+
+.pm-back { width: 30px; height: 30px; margin-right: 6px; border: 1px solid var(--c-border-card); border-radius: var(--radius-pill); background: var(--c-white); color: var(--c-text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+.pm-back:hover { color: var(--c-primary); border-color: #b8caf9; }

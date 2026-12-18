@@ -60,6 +60,7 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
   const [del, setDel] = useState<PmProjectRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [inFolder, setInFolder] = useState(false);
   const [dark, setDark] = useState(false);
   const [fw, setFw] = useState(340);
   useEffect(() => {
@@ -144,10 +145,19 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
   return (
     <div>
       <div className="card-header">
-        <h3><i className="fi fi-rr-chart-tree" style={{ fontSize: 16, color: '#2563eb' }} /> Project Management</h3>
+        <h3>
+          {inFolder && view !== 'folder' ? (
+            <>
+              <button type="button" className="pm-back" onClick={() => { setView('folder'); setFStatus(''); setInFolder(false); }} title="Kembali ke folder"><i className="fi fi-rr-angle-left" /></button>
+              <i className="fi fi-rr-folder-open" style={{ fontSize: 16, color: '#2563eb' }} /> {fStatus || 'Project'}
+            </>
+          ) : (
+            <><i className="fi fi-rr-chart-tree" style={{ fontSize: 16, color: '#2563eb' }} /> Project Management</>
+          )}
+        </h3>
         <div className="flex-wrap">
           <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari project..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
-          <button type="button" className="btn btn-primary" onClick={() => setForm({ ...empty })}><i className="fi fi-rr-plus" /> New Project</button>
+          <button type="button" className="btn btn-primary" onClick={() => setForm({ ...empty, status: (inFolder && fStatus ? fStatus : 'Planning') as PmStatus })}><i className="fi fi-rr-plus" /> New Project</button>
         </div>
       </div>
 
@@ -172,10 +182,10 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
             <option value="due">Deadline Terdekat</option>
             <option value="progress">Progres Tertinggi</option>
           </Select>
-          <Select value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
+          {!inFolder && <Select value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
             <option value="">Semua Status</option>
             {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </Select>
+          </Select>}
           <Select value={fPrio} onChange={(e) => setFPrio(e.target.value)}>
             <option value="">Semua Prioritas</option>
             {PRIORITIES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -183,7 +193,7 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
         </div>
         <div className="right">
           <div className="pm-viewtoggle">
-            <button type="button" className={view === 'folder' ? 'on' : ''} onClick={() => setView('folder')} title="Folder"><i className="fi fi-rr-folder" /></button>
+            <button type="button" className={view === 'folder' ? 'on' : ''} onClick={() => { setView('folder'); setFStatus(''); setInFolder(false); }} title="Folder"><i className="fi fi-rr-folder" /></button>
             <button type="button" className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} title="Grid"><i className="fi fi-rr-apps" /></button>
             <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} title="List"><i className="fi fi-rr-list" /></button>
           </div>
@@ -206,10 +216,8 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
               files={files}
               action="more"
               labelPlacement="bottom-left"
-              menu={[
-                { label: 'Project baru di sini', onSelect: () => setForm({ ...empty, status: st }) },
-                { label: 'Lihat semua project', onSelect: () => { setFStatus(st); setView('grid'); } },
-              ]}
+              onOpenChange={(o) => { if (o) window.setTimeout(() => { setFStatus(st); setView('grid'); setInFolder(true); }, 420); }}
+              menu={[{ label: 'Project baru di sini', onSelect: () => setForm({ ...empty, status: st }) }]}
               onFileSelect={(_, i) => { const p = items[i]; if (p) router.push(`/dashboard/project-management/${p.id}`); }}
             />
           ))}
