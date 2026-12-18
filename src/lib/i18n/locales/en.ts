@@ -1361,4 +1361,5 @@ export const ID_EN: Record<string, string> = {
   'Berhasil keluar': 'Signed out successfully',
   'Belum disetujui': 'Not approved',
   'Kosongkan untuk otomatis': 'Leave blank for automatic',
+  'Project baru di sini': 'New project here',
 };

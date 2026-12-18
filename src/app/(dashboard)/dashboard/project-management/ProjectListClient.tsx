@@ -6,6 +6,7 @@ import { useToast } from '@/components/Toast';
 import Select from '@/components/ui/Select';
 import { FormModal, DeleteModal, FvField } from '@/components/registry/RegistryModal';
 import FvSelect from '@/components/registry/FvSelect';
+import GlassFolder, { type FolderFile, type ArtPreset } from '@/components/ui/glass-folder-cards';
 import { AvatarStack, Avatar, StatusPill, PriorityPill, Progress, fmtDate, type Member } from './pm-ui';
 import { pmHealth } from '@/lib/pm-health';
 import { savePmProject, deletePmProject, type PmStatus, type PmPriority } from './actions';
@@ -19,6 +20,8 @@ export type PmProjectRow = {
 const STATUSES: PmStatus[] = ['Planning', 'In Progress', 'Completed', 'On Hold'];
 const PRIORITIES: PmPriority[] = ['High', 'Medium', 'Low'];
 type Form = { id?: string; name: string; description: string; status: PmStatus; priority: PmPriority; start_date: string; end_date: string; owner_id: string; member_ids: string[] };
+const FOLDER_ART: Record<PmStatus, ArtPreset> = { Planning: 'glacier', 'In Progress': 'aurora', Completed: 'verdant', 'On Hold': 'dusk' };
+const FILE_ART: Record<PmStatus, ArtPreset> = { Planning: 'glacier', 'In Progress': 'ember', Completed: 'verdant', 'On Hold': 'dusk' };
 const empty: Form = { name: '', description: '', status: 'Planning', priority: 'Medium', start_date: '', end_date: '', owner_id: '', member_ids: [] };
 
 function CardMenu({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
@@ -51,11 +54,24 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
   const [fPrio, setFPrio] = useState('');
   const [sort, setSort] = useState('added');
   const [fHealth, setFHealth] = useState<'' | 'track' | 'risk' | 'overdue'>('');
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useState<'folder' | 'grid' | 'list'>('folder');
   const [form, setForm] = useState<Form | null>(null);
   const [saving, setSaving] = useState(false);
   const [del, setDel] = useState<PmProjectRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [dark, setDark] = useState(false);
+  const [fw, setFw] = useState(340);
+  useEffect(() => {
+    const el = document.documentElement;
+    const sync = () => setDark(el.classList.contains('dark'));
+    const size = () => setFw(window.innerWidth < 420 ? 280 : 340);
+    sync(); size();
+    const mo = new MutationObserver(sync);
+    mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', size);
+    return () => { mo.disconnect(); window.removeEventListener('resize', size); };
+  }, []);
 
   const byId = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
 
@@ -76,6 +92,16 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
     return r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, q, fStatus, fPrio, sort, fHealth, today]);
+
+  // Satu folder per status; isinya project (yang terdepan = paling atas di daftar).
+  const folders = useMemo(() => STATUSES.filter((st) => !fStatus || st === fStatus).map((st) => {
+    const items = list.filter((p) => p.status === st);
+    const files: FolderFile[] = [...items].reverse().map((p) => {
+      const pct = p.task_total ? Math.round((p.task_done / p.task_total) * 100) : 0;
+      return { name: p.name, meta: `${pct}% · ${p.priority}`, ...(p.priority === 'High' ? { art: FILE_ART[st] } : {}), href: undefined };
+    });
+    return { st, items: [...items].reverse(), files };
+  }), [list, fStatus]);
 
   function openEdit(p: PmProjectRow) {
     setForm({ id: p.id, name: p.name, description: p.description, status: p.status, priority: p.priority, start_date: p.start_date, end_date: p.end_date, owner_id: p.owner_id, member_ids: p.member_ids });
@@ -127,7 +153,7 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
 
       <div className="pm-tiles">
         {([
-          ['', 'Total Project', counts.all, '#0f172a'],
+          ['', 'Total Project', counts.all, 'var(--c-text-strong)'],
           ['track', 'On Track', counts.track, '#10b981'],
           ['risk', 'At Risk', counts.risk, '#f59e0b'],
           ['overdue', 'Terlambat', counts.overdue, '#ef4444'],
@@ -157,6 +183,7 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
         </div>
         <div className="right">
           <div className="pm-viewtoggle">
+            <button type="button" className={view === 'folder' ? 'on' : ''} onClick={() => setView('folder')} title="Folder"><i className="fi fi-rr-folder" /></button>
             <button type="button" className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} title="Grid"><i className="fi fi-rr-apps" /></button>
             <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} title="List"><i className="fi fi-rr-list" /></button>
           </div>
@@ -165,6 +192,28 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
 
       {list.length === 0 ? (
         <div className="pm-empty-page">{rows.length === 0 ? 'Belum ada project. Klik "New Project" untuk memulai.' : 'Tidak ada project yang cocok dengan filter.'}</div>
+      ) : view === 'folder' ? (
+        <div className="pm-folders">
+          {folders.map(({ st, items, files }) => (
+            <GlassFolder
+              key={`${st}:${dark}:${items.map((p) => p.id).join(',')}`}
+              label={st}
+              meta={`${items.length} project`}
+              tone={dark ? 'dark' : 'light'}
+              art={FOLDER_ART[st]}
+              seed={st.length * 7}
+              width={fw}
+              files={files}
+              action="more"
+              labelPlacement="bottom-left"
+              menu={[
+                { label: 'Project baru di sini', onSelect: () => setForm({ ...empty, status: st }) },
+                { label: 'Lihat semua project', onSelect: () => { setFStatus(st); setView('grid'); } },
+              ]}
+              onFileSelect={(_, i) => { const p = items[i]; if (p) router.push(`/dashboard/project-management/${p.id}`); }}
+            />
+          ))}
+        </div>
       ) : (
         <div className={view === 'grid' ? 'pm-grid' : 'pm-list'}>
           {list.map((p) => {

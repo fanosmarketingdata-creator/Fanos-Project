@@ -16,6 +16,9 @@
 .pm-viewtoggle button { width: 32px; height: 30px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--c-text-muted); cursor: pointer; }
 .pm-viewtoggle button.on { background: var(--c-primary); color: var(--c-white); }
 
+/* Folder kaca */
+.pm-folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px 24px; justify-items: center; align-items: end; padding: 8px 0 28px; }
+
 /* Kartu project */
 .pm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .pm-list { display: flex; flex-direction: column; gap: 10px; }
