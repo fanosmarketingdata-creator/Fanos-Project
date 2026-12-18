@@ -20,6 +20,11 @@ export default async function POPrintPage({ params }: { params: { id: string } }
   ]);
   if (!po) notFound();
 
+  // Brand diambil dari master produk (berdasarkan kode/SKU).
+  const skus = Array.from(new Set((items ?? []).map((it) => it.sku).filter(Boolean)));
+  const { data: prods } = skus.length ? await supabase.from('products').select('sku, brand').in('sku', skus) : { data: [] as { sku: string; brand: string | null }[] };
+  const brandBySku = new Map((prods ?? []).map((x) => [x.sku, x.brand ?? '']));
+
   const v = one<Vendor>(po.vendors);
   const vendorLines = v
     ? [v.company, v.address ?? '', v.contact_name ? `Up: ${v.contact_name}${v.phone ? ' ' + v.phone : ''}` : v.phone ?? ''].filter(Boolean)
@@ -28,6 +33,7 @@ export default async function POPrintPage({ params }: { params: { id: string } }
   const rows = (items ?? []).map((it, i) => ({
     no: i + 1,
     sku: it.sku,
+    brand: brandBySku.get(it.sku) || '-',
     name: it.description ?? '',
     qty: num(it.qty),
     uom: it.uom ?? '',
@@ -52,7 +58,8 @@ export default async function POPrintPage({ params }: { params: { id: string } }
         ]}
         columns={[
           { key: 'no', label: 'No.', width: '5%', align: 'center' },
-          { key: 'sku', label: 'Item', width: '16%', align: 'left' },
+          { key: 'sku', label: 'Kode', width: '14%', align: 'left' },
+          { key: 'brand', label: 'Brand', width: '13%', align: 'left' },
           { key: 'name', label: 'Nama Barang', align: 'left' },
           { key: 'qty', label: 'Qty', width: '7%', align: 'center' },
           { key: 'uom', label: 'Unit', width: '7%', align: 'center' },

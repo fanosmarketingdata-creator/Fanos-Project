@@ -18,6 +18,18 @@ const T = {
 
 const NAVY = '#1a237e';
 
+// Kolom tabel barang. No dan Barang selalu tampil; sisanya bisa dicentang / tidak di panel kiri.
+const COLS: { k: string; i: number; w?: string; lock?: boolean }[] = [
+  { k: 'no', i: 0, w: '5%', lock: true },
+  { k: 'sku', i: 1, w: '12%' },
+  { k: 'name', i: 2, lock: true },
+  { k: 'pkg', i: 3, w: '11%' },
+  { k: 'qty', i: 4, w: '11%' },
+  { k: 'nw', i: 5, w: '10%' },
+  { k: 'gw', i: 6, w: '10%' },
+  { k: 'dim', i: 7, w: '15%' },
+];
+
 // Pratinjau cetak Packing List: panel isian di kiri + halaman A4 (paginasi seperti Word) di kanan, sama seperti Quotation.
 export default function PackingLetter(p: {
   packingId: string; docNo: string; dateIso: string; soNo: string; project: string; company: string; contact: string; phone: string;
@@ -28,6 +40,8 @@ export default function PackingLetter(p: {
   const [lang, setLang] = useState<Lang>(dash); // bahasa isi surat: pilihan terpisah, awalnya sama dengan dashboard
   const attn = p.contact, phone = p.phone, shipTo = p.shipTo; // hanya lihat; yang bisa diisi hanya Catatan
   const [notes, setNotes] = useState(p.notes);
+  const [hidden, setHidden] = useState<string[]>([]); // kolom yang disembunyikan
+  const show = (k: string) => !hidden.includes(k);
 
   useEffect(() => {
     try {
@@ -35,13 +49,15 @@ export default function PackingLetter(p: {
       const s = JSON.parse(localStorage.getItem(key) || 'null');
       if (!s) return;
       if (typeof s.notes === 'string') setNotes(s.notes);
+      if (Array.isArray(s.hidden)) setHidden(s.hidden.filter((k: unknown) => typeof k === 'string' && COLS.some((c) => c.k === k && !c.lock)));
     } catch {}
   }, [key]);
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify({ notes })); } catch {}
-  }, [key, notes]);
+    try { localStorage.setItem(key, JSON.stringify({ notes, hidden })); } catch {}
+  }, [key, notes, hidden]);
   function sw(l: Lang) { setLang(l); try { localStorage.setItem('packing-print-lang', l); } catch {} }
-  function reset() { setNotes(p.notes); }
+  function reset() { setNotes(p.notes); setHidden([]); }
+  function toggleCol(k: string) { setHidden((h) => (h.includes(k) ? h.filter((x) => x !== k) : [...h, k])); }
 
   const t = T[lang];
   const tu = T[dash];
@@ -102,13 +118,13 @@ export default function PackingLetter(p: {
     p.rows.forEach((r) => out.push({ kind: 'row', node: (
       <tr key={`r${r.no}`}>
         <td style={{ textAlign: 'center' }}>{r.no}</td>
-        <td>{r.sku}</td>
+        {show('sku') && <td>{r.sku}</td>}
         <td>{r.name}{r.remarks ? <div style={{ fontSize: 7.5, color: '#666' }}>{r.remarks}</div> : null}</td>
-        <td style={{ textAlign: 'center' }}>{f(r.packages)} {lang === 'id' ? PACKAGE_TYPE_ID[r.package_type] ?? r.package_type : r.package_type}</td>
-        <td style={{ textAlign: 'center' }}>{r.qty} {r.uom}</td>
-        <td style={{ textAlign: 'center' }}>{f(r.nw)}</td>
-        <td style={{ textAlign: 'center' }}>{f(r.gw)}</td>
-        <td style={{ textAlign: 'center' }}>{r.l} x {r.w} x {r.h}<div style={{ fontSize: 7.5, color: '#555' }}>{r.cbm.toFixed(3)} CBM</div></td>
+        {show('pkg') && <td style={{ textAlign: 'center' }}>{f(r.packages)} {lang === 'id' ? PACKAGE_TYPE_ID[r.package_type] ?? r.package_type : r.package_type}</td>}
+        {show('qty') && <td style={{ textAlign: 'center' }}>{r.qty} {r.uom}</td>}
+        {show('nw') && <td style={{ textAlign: 'center' }}>{f(r.nw)}</td>}
+        {show('gw') && <td style={{ textAlign: 'center' }}>{f(r.gw)}</td>}
+        {show('dim') && <td style={{ textAlign: 'center' }}>{r.l} x {r.w} x {r.h}<div style={{ fontSize: 7.5, color: '#555' }}>{r.cbm.toFixed(3)} CBM</div></td>}
       </tr>
     ) }));
     out.push({ kind: 'blk', node: (
@@ -119,7 +135,7 @@ export default function PackingLetter(p: {
         </div>
         <table style={{ fontSize: 10.5, borderCollapse: 'collapse', flexShrink: 0 }}>
           <tbody>
-            {[[t.tPk, pkTotal], [t.tNw, `${f(tNw)} kg`], [t.tGw, `${f(tGw)} kg`], [t.tCbm, `${tCbm.toFixed(3)} CBM`]].map(([k, v]) => (
+            {([[t.tPk, pkTotal, 'pkg'], [t.tNw, `${f(tNw)} kg`, 'nw'], [t.tGw, `${f(tGw)} kg`, 'gw'], [t.tCbm, `${tCbm.toFixed(3)} CBM`, 'dim']] as string[][]).filter((x) => show(x[2])).map(([k, v]) => (
               <tr key={k}><td style={{ padding: '2px 14px 2px 0', color: '#333' }}>{k}</td><td style={{ padding: '2px 0', fontWeight: 700 }}>: {v}</td></tr>
             ))}
           </tbody>
@@ -145,7 +161,7 @@ export default function PackingLetter(p: {
     ) });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, lang, attn, phone, shipTo, notes, p.rows, p.company, p.docNo, p.soNo, p.project, p.invoiceNo, date]);
+  }, [mounted, lang, hidden, attn, phone, shipTo, notes, p.rows, p.company, p.docNo, p.soNo, p.project, p.invoiceNo, date]);
 
   // ---- Paginasi: ukur tiap blok lalu isi halaman A4 satu per satu ----
   const measureRef = useRef<HTMLDivElement>(null);
@@ -200,14 +216,12 @@ export default function PackingLetter(p: {
     return () => ro.disconnect();
   }, []);
 
+  const visCols = COLS.filter((c) => c.lock || show(c.k));
   const colgroup = (
-    <colgroup>
-      <col style={{ width: '5%' }} /><col style={{ width: '12%' }} /><col /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} />
-      <col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '15%' }} />
-    </colgroup>
+    <colgroup>{visCols.map((c) => <col key={c.k} style={c.w ? { width: c.w } : undefined} />)}</colgroup>
   );
   const theadNode = (ref?: boolean) => (
-    <thead {...(ref ? { 'data-thead': '' } : {})}><tr>{t.cols.map((h) => <th key={h}>{h.split('\n').map((x, i) => (i ? <span key={i}><br />{x}</span> : x))}</th>)}</tr></thead>
+    <thead {...(ref ? { 'data-thead': '' } : {})}><tr>{visCols.map((c) => <th key={c.k}>{t.cols[c.i].split('\n').map((x, i) => (i ? <span key={i}><br />{x}</span> : x))}</th>)}</tr></thead>
   );
   const totalPages = Math.max(1, pages.length);
   const en = dash === 'en';
@@ -290,7 +304,17 @@ export default function PackingLetter(p: {
           <label className="mt-3 block text-[11px] font-semibold uppercase text-slate-500">{tu.ship}
             <textarea value={shipTo} readOnly rows={3} className={roCls} /></label>
 
-                    <label className="mt-4 block text-[11px] font-semibold uppercase text-slate-500">{tu.notes}
+          <div className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-wide text-slate-400">{ui('Kolom yang ditampilkan', 'Columns to show')}</div>
+          <div className="grid gap-x-3 gap-y-1.5 sm:grid-cols-2">
+            {COLS.map((c) => (
+              <label key={c.k} className={`flex items-center gap-2 text-[13px] ${c.lock ? 'text-slate-400' : 'cursor-pointer text-slate-700'}`}>
+                <input type="checkbox" checked={c.lock || show(c.k)} disabled={c.lock} onChange={() => toggleCol(c.k)} className="h-4 w-4 accent-brand-500" />
+                {tu.cols[c.i].replace('\n', ' ')}
+              </label>
+            ))}
+          </div>
+
+          <label className="mt-4 block text-[11px] font-semibold uppercase text-slate-500">{tu.notes}
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputCls} /></label>
         </div>
       </div>
