@@ -68,10 +68,10 @@ export default function NewReceiptForm({ pos, initialPo }: { pos: PO[]; initialP
     <DocFormShell title="New Purchase Delivery" icon="fa-solid fa-dolly" backHref="/dashboard/purchase-delivery" saving={saving} disabled={!poId || !warehouseId || total <= 0} saveLabel="Simpan Penerimaan" onSave={handleSave}>
       <Sec title="Informasi Penerimaan" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          <FvField label="Delivery ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (GR-...)" /></FvField>
+          <FvField label="Delivery ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" /></FvField>
           <FvField label="Tanggal Terima" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>
           <FvField label="Purchase Order" required>
-            <DocPicker value={poId} onChange={pick} placeholder="Cari PO (status ORDERED)..."
+            <DocPicker value={poId} onChange={pick} placeholder="Cari PO..."
               options={pos.map((p) => ({ value: p.id, label: `${p.doc_no} — ${p.vendor}`, sub: dateLong(p.po_date), meta: [{ label: 'Tanggal', value: dateLong(p.po_date) }] }))} />
           </FvField>
           <WarehouseField label="Gudang Penerima" value={warehouseId} onChange={setWarehouseId} required />

@@ -87,7 +87,7 @@ export default function NewInvoiceForm({ salesOrders, products }: { salesOrders:
       <Sec title="Informasi Invoice" icon="fi fi-rr-info">
         <div className="fv2-grid">
           <FvField label="Invoice ID">
-            <input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (INV-...)" />
+            <input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" />
           </FvField>
           <FvField label="Sales Order" required>
             <DocPicker

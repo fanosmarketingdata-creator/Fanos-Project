@@ -107,7 +107,7 @@ export default function NewDeliveryForm({ salesOrders, clients, products }: { sa
       <Sec title="Informasi Pengiriman" icon="fi fi-rr-info">
         <div className="fv2-grid">
           <FvField label="Delivery ID">
-            <input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (DO-...)" />
+            <input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" />
           </FvField>
           <FvField label="Tanggal Kirim" required>
             <input type="date" value={doDate} onChange={(e) => setDoDate(e.target.value)} />

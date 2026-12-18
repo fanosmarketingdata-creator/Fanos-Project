@@ -106,7 +106,7 @@ export default function NewPackingForm({ salesOrders }: { salesOrders: SOOption[
     <DocFormShell title="New Packing List" icon="fi fi-rr-box-open" backHref="/dashboard/packing-list" saving={saving} disabled={tQty <= 0 || over} saveLabel="Simpan Packing List" onSave={handleSave}>
       <Sec title="Informasi Packing List" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          <FvField label="Packing List ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (PL-...)" /></FvField>
+          <FvField label="Packing List ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" /></FvField>
           <FvField label="Sales Order (VERIFIED)" required>
             <DocPicker value={soId} onChange={(v) => pick(v)} placeholder="Cari Sales Order..."
               options={salesOrders.map((s) => ({ value: s.id, label: `${s.doc_no || '-'} — ${s.client_name}`, sub: dateLong(s.so_date), meta: [{ label: 'Tanggal', value: dateLong(s.so_date) }] }))} />

@@ -101,8 +101,8 @@ export default function ReturnInvoiceForm({ invoices }: { invoices: InvoiceOptio
     <DocFormShell title="New Return Invoice" icon="fi fi-rr-receipt" backHref="/dashboard/returns/invoice" saving={saving} disabled={credit <= 0} saveLabel="Simpan Return Invoice" onSave={handleSave}>
       <Sec title="Informasi Return Invoice" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          <FvField label="Return ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (RI-...)" /></FvField>
-          <FvField label="Credit Note ID"><input value={cnNo} onChange={(e) => setCnNo(e.target.value)} placeholder="Kosongkan untuk otomatis (CN-...)" /></FvField>
+          <FvField label="Return ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" /></FvField>
+          <FvField label="Credit Note ID"><input value={cnNo} onChange={(e) => setCnNo(e.target.value)} placeholder="Kosongkan untuk otomatis" /></FvField>
           <FvField label="Invoice" required>
             <DocPicker value={invoiceId} onChange={(v) => pickInvoice(v)} placeholder="Cari invoice..."
               options={invoices.map((i) => ({ value: i.id, label: `${i.doc_no || '-'} — ${i.client_name}`, sub: `${dateLong(i.inv_date)} — Sisa ${rp(i.remaining)}`, meta: [{ label: 'Tanggal', value: dateLong(i.inv_date) }, { label: 'Sisa', value: rp(i.remaining) }] }))} />

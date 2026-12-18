@@ -55,7 +55,7 @@ export default function NewTransferForm({ warehouses, products, stock, defaultWa
     <DocFormShell title="New Stock Transfer" icon="fi fi-rr-exchange" backHref="/dashboard/stock-transfer" saving={saving} disabled={valid.length === 0 || !from || !to} saveLabel="Simpan Draft" onSave={handleSave}>
       <Sec title="Informasi Transfer" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          <FvField label="Transfer ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (TRF-...)" /></FvField>
+          <FvField label="Transfer ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" /></FvField>
           <FvField label="Tanggal Kirim" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>
           <FvField label="Gudang Asal" required><FvSelect value={from} onChange={setFrom} options={opts} placeholder="Pilih gudang asal" /></FvField>
           <FvField label="Gudang Tujuan" required><FvSelect value={to} onChange={setTo} options={opts.filter((o) => o.value !== from)} placeholder="Pilih gudang tujuan" /></FvField>

@@ -1360,4 +1360,5 @@ export const ID_EN: Record<string, string> = {
   'Cari nama atau kode BOQ Project...': 'Search BOQ Project name or code...',
   'Berhasil keluar': 'Signed out successfully',
   'Belum disetujui': 'Not approved',
+  'Kosongkan untuk otomatis': 'Leave blank for automatic',
 };

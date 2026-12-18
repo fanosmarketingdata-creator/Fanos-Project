@@ -72,7 +72,7 @@ export default function NewInvoiceForm({ pos, initialPo }: { pos: PO[]; initialP
     <DocFormShell title="New Purchase Invoice" icon="fi fi-rr-file-invoice-dollar" backHref="/dashboard/purchase-invoice" saving={saving} disabled={!poId || grand <= 0} saveLabel="Simpan Invoice" onSave={handleSave}>
       <Sec title="Informasi Invoice" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          <FvField label="Invoice ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (PI-...)" /></FvField>
+          <FvField label="Invoice ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" /></FvField>
           <FvField label="No. Invoice Vendor"><input value={vendorInv} onChange={(e) => setVendorInv(e.target.value)} placeholder="Nomor faktur dari vendor" /></FvField>
           <FvField label="Purchase Order" required>
             <DocPicker value={poId} onChange={pick} placeholder="Cari PO..." options={pos.map((p) => ({ value: p.id, label: `${p.doc_no} — ${p.vendor}`, sub: p.status, meta: [{ label: 'Status', value: p.status }] }))} />

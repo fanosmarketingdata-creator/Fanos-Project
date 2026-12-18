@@ -70,7 +70,7 @@ export default function NewAdjustmentForm({ warehouses, products, stock, default
     <DocFormShell title="New Stock Adjustment" icon="fi fi-rr-edit" backHref="/dashboard/stock-adjustment" saving={saving} disabled={valid.length === 0 || !reason || !wh} saveLabel="Simpan Adjustment" onSave={handleSave}>
       <Sec title="Informasi Adjustment" icon="fi fi-rr-info">
         <div className="fv2-grid">
-          <FvField label="Adjustment ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (ADJ-...)" /></FvField>
+          <FvField label="Adjustment ID"><input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" /></FvField>
           <FvField label="Tanggal" required><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></FvField>
           <FvField label="Gudang" required><FvSelect value={wh} onChange={setWh} options={warehouses.map((w) => ({ value: w.id, label: w.name }))} placeholder="Pilih gudang" /></FvField>
           <FvField label="Tipe Adjustment" required><FvSelect value={type} onChange={(v) => changeType(v as Type)} options={TYPES} placeholder="Pilih tipe" /></FvField>

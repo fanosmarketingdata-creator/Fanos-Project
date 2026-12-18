@@ -73,7 +73,7 @@ export default function ReturnOrderForm({ invoices }: { invoices: InvoiceOption[
       <Sec title="Informasi Return Order" icon="fi fi-rr-info">
         <div className="fv2-grid">
           <FvField label="Return ID">
-            <input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis (RO-...)" />
+            <input value={docNo} onChange={(e) => setDocNo(e.target.value)} placeholder="Kosongkan untuk otomatis" />
           </FvField>
           <FvField label="Invoice" required>
             <DocPicker value={invoiceId} onChange={(v) => pick(v)} placeholder="Cari invoice..."

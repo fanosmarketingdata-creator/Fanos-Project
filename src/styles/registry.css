@@ -1611,11 +1611,14 @@ html.dark .scroll-line > i::before { background: linear-gradient(90deg, rgba(74,
 .cp-modal .client-card-id, .cp-modal .client-card-id > span { white-space: nowrap; overflow: visible; text-overflow: clip; }
 
 /* Tombol pemilih (Project / Client / Produk) di dalam form: ukuran sama dengan kolom input (mis. tanggal) */
-.fv2-field .pp-trigger { padding: 10px 13px; border-width: 1.5px; border-radius: var(--radius-md); box-sizing: border-box; min-height: 47.5px; font-size: var(--fs-base-plus); }
+.fv2-field .pp-trigger, .fv2-field .dp-trigger { padding: 10px 13px; border-width: 1.5px; border-radius: var(--radius-md); box-sizing: border-box; min-height: 47.5px; font-size: var(--fs-base-plus); }
 
 /* Pop up pemilih: bila kolom info hanya 3 (Client), lebarkan agar sisi kanan tidak kosong & telp/email tidak terpotong */
 @media (min-width: 901px) {
   .client-card-list .client-card-meta.cp-meta-3 { grid-template-columns: 1.3fr 1.3fr 1.4fr; }
+  /* Info hanya 1-2 kolom: nama dilebarkan, info (mis. tanggal) didorong ke kanan agar tidak menumpuk di dekat nama */
+  .client-card-list .client-card-meta.cp-meta-1 { flex: 0 0 190px; grid-template-columns: minmax(0, 1fr); }
+  .client-card-list .client-card-meta.cp-meta-2 { flex: 0 0 340px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ===== Sidebar kiri / kanan: rel ikon bulat melayang (konsep pill) ===== */
