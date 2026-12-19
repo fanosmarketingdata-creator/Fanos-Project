@@ -403,19 +403,20 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
           <div style={{ marginTop: 14 }}>
             <div className="fv2-field"><label>Warna Folder</label></div>
             <div className="pm-colorpick">
-              {COLOR_PRESETS.map((c) => (
-                <button key={c} type="button" className={fform.color.toLowerCase() === c ? 'on' : ''} style={{ background: c }} onClick={() => setFform({ ...fform, color: c })} aria-label={c} />
-              ))}
               <label className="pm-colorpick-custom" title="Warna lain">
-                <input type="color" value={fform.color || COLOR_PRESETS[0]} onChange={(e) => setFform({ ...fform, color: e.target.value })} />
-                <span>Warna lain</span>
+                <input type="color" value={fform.color || COLOR_PRESETS[0]} onChange={(e) => setFform({ ...fform, color: e.target.value })} aria-label="Custom color" />
+                <i className="sw" style={{ background: fform.color || COLOR_PRESETS[0] }} />
+                <span className="tx">
+                  <b>Warna lain</b>
+                  <em>{(fform.color || COLOR_PRESETS[0]).toUpperCase()}</em>
+                </span>
+                <svg className="pal" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10.5" cy="7" r="1" /><circle cx="15" cy="7.5" r="1" /></svg>
               </label>
             </div>
-            <div className="pm-colorprev" style={{ background: folderBg(fform.color, false) }} />
           </div>
         </FormModal>
       )}
-      {fdel && <DeleteModal title="Konfirmasi Hapus" itemName={`Folder ${fdel.name} beserta ${fdel.count ?? 0} project di dalamnya (ikut terhapus permanen)`} busy={fbusy} onConfirm={removeFolder} onClose={() => setFdel(null)} />}
+      {fdel && <DeleteModal title="Konfirmasi Hapus" itemName={`Folder ${fdel.name} · ${fdel.count ?? 0} project`} note="Semua project di dalamnya ikut terhapus permanen." busy={fbusy} onConfirm={removeFolder} onClose={() => setFdel(null)} />}
 
       {del && <DeleteModal title="Konfirmasi Hapus" itemName={del.name} busy={deleting} onConfirm={remove} onClose={() => setDel(null)} />}
     </div>

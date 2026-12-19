@@ -134,12 +134,14 @@ export function DetailModal({ title, onClose, onEdit, children }: { title: strin
 export function DeleteModal({
   title,
   itemName,
+  note,
   busy,
   onConfirm,
   onClose,
 }: {
   title: string;
   itemName: string;
+  note?: string;
   busy: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -163,6 +165,7 @@ export function DeleteModal({
           <div className="modal-title">Apakah Anda yakin ingin menghapus data ini?</div>
           <div className="modal-subtitle">Anda akan menghapus:</div>
           <div className="modal-item-id">{itemName}</div>
+          {note && <div style={{ fontSize: 13, fontWeight: 600, color: '#dc2626', marginTop: 10 }}>{note}</div>}
           <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 12 }}>Tindakan ini tidak dapat dibatalkan.</div>
         </div>
         <div className="modal-footer" style={{ justifyContent: 'center', gap: 12 }}>

@@ -226,9 +226,20 @@ html.dark .pm-fback:hover { background: #2563eb; border-color: #2563eb; box-shad
 .pm-colorpick > button:hover { transform: scale(1.12); }
 .pm-colorpick > button.on { border-color: #2563eb; transform: scale(1.12); }
 html.dark .pm-colorpick > button.on { border-color: #fff; }
-.pm-colorpick-custom { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 4px; border: 1px solid #cfd9ee; border-radius: var(--radius-pill); cursor: pointer; font-size: 12px; font-weight: 600; color: var(--c-text-muted); }
-html.dark .pm-colorpick-custom { border-color: rgba(255, 255, 255, .22); }
-.pm-colorpick-custom input { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.pm-colorpick-custom { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 14px 7px 7px; border: 1px solid #d5dff3; border-radius: 16px; background: #fff; cursor: pointer; color: #1e3a8a; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.pm-colorpick-custom:hover { border-color: #2563eb; box-shadow: 0 8px 18px -10px rgba(37, 99, 235, .55); transform: translateY(-1px); }
+.pm-colorpick-custom:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+.pm-colorpick-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.pm-colorpick-custom .sw { flex: none; width: 38px; height: 38px; border-radius: 11px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 -8px 12px -6px rgba(0, 0, 0, .25), 0 0 0 1px rgba(15, 23, 42, .12); }
+.pm-colorpick-custom .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; line-height: 1.2; text-align: left; }
+.pm-colorpick-custom .tx b { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+.pm-colorpick-custom .tx em { font-style: normal; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; letter-spacing: .06em; color: #64748b; }
+.pm-colorpick-custom .pal { flex: none; color: #2563eb; opacity: .85; }
+html.dark .pm-colorpick-custom { border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); box-shadow: none; }
+html.dark .pm-colorpick-custom:hover, html.dark .pm-colorpick-custom:focus-within { border-color: #5b8cff; }
+html.dark .pm-colorpick-custom .tx b { color: #fff; }
+html.dark .pm-colorpick-custom .tx em { color: #94a3b8; }
+html.dark .pm-colorpick-custom .pal { color: #8fb0ff; }
 .pm-colorprev { height: 10px; border-radius: 6px; margin-top: 12px; }
 
 /* Folder kecil: teks dan titik diperbesar agar tetap terbaca */
@@ -245,3 +256,7 @@ html.dark .pm-colorpick-custom { border-color: rgba(255, 255, 255, .22); }
 /* Teks "N project" jangan blur saat diam: matikan animasi bergelombang berbasis filter */
 .pm-folders .gf-meta { animation: none !important; filter: none !important; text-rendering: geometricPrecision; }
 .pm-folders .gf-root[data-tone="light"] { --gf-ink-soft: rgba(20, 20, 22, .72); }
+
+/* Popup menu tepat di bawah titik tiga */
+.pm-folders .gf-menu { top: 262px; bottom: auto; right: 8px; transform-origin: 100% 0; }
+.pm-folders .gf-root:has(.gf-menu[data-open]) { z-index: 60; }

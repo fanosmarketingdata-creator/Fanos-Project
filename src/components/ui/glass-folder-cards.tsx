@@ -727,6 +727,14 @@ export default function GlassFolder({
       data-entered={entered || undefined}
       data-place={labelPlacement}
       style={{ width, height: (H + HEADROOM) * k, ...style }}
+      onClick={(e) => {
+        // empty space around the folder shape counts as the folder too
+        const c = (e.target as HTMLElement).classList
+        if (e.target === e.currentTarget || c.contains("gf-stage") || c.contains("gf-tilt")) {
+          setMenuOpen(false)
+          setOpen(!open)
+        }
+      }}
     >
       <style>{GF_CSS}</style>
       <div className="gf-stage" style={{ transform: "translateY(" + HEADROOM * k + "px) scale(" + k + ")" }}>
@@ -919,6 +927,7 @@ export default function GlassFolder({
 
 const GF_CSS = `
 .gf-root {
+  cursor: pointer;
   --gf-px: 0;
   --gf-py: 0;
   --gf-ease: cubic-bezier(.2, .8, .2, 1);

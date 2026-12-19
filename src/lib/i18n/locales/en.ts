@@ -1382,4 +1382,5 @@ export const ID_EN: Record<string, string> = {
   "Warna Folder": "Folder Color",
   "Warna lain": "Custom color",
   "Kembali ke folder": "Back to folders",
+  "Semua project di dalamnya ikut terhapus permanen.": "All projects inside will be permanently deleted.",
 };
