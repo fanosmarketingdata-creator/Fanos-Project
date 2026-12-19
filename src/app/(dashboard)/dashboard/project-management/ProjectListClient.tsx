@@ -6,7 +6,7 @@ import { useToast } from '@/components/Toast';
 import Select from '@/components/ui/Select';
 import { FormModal, DeleteModal, FvField } from '@/components/registry/RegistryModal';
 import FvSelect from '@/components/registry/FvSelect';
-import GlassFolder, { type FolderFile, type ArtPreset } from '@/components/ui/glass-folder-cards';
+import GlassFolder, { type FolderFile } from '@/components/ui/glass-folder-cards';
 import { AvatarStack, Avatar, StatusPill, PriorityPill, Progress, fmtDate, type Member } from './pm-ui';
 import { pmHealth } from '@/lib/pm-health';
 import { savePmProject, deletePmProject, savePmFolder, deletePmFolder, type PmStatus, type PmPriority } from './actions';
@@ -20,9 +20,21 @@ export type PmProjectRow = {
 const STATUSES: PmStatus[] = ['Planning', 'In Progress', 'Completed', 'On Hold'];
 const PRIORITIES: PmPriority[] = ['High', 'Medium', 'Low'];
 type Form = { id?: string; name: string; description: string; status: PmStatus; priority: PmPriority; start_date: string; end_date: string; owner_id: string; member_ids: string[]; folder_id: string };
-const ART_LIST: ArtPreset[] = ['aurora', 'ember', 'dusk', 'glacier', 'verdant'];
-const artOf = (s: string) => ART_LIST[Array.from(s).reduce((a, c) => a + c.charCodeAt(0), 0) % ART_LIST.length];
-export type PmFolder = { id: string; name: string };
+export type PmFolder = { id: string; name: string; color: string };
+const COLOR_PRESETS = ['#2563eb', '#0ea5a4', '#8b5cf6', '#16a34a', '#f59e0b', '#ec4899', '#ef4444', '#64748b'];
+const DEFAULT_FOLDER_BG = 'linear-gradient(135deg, #2f6bff 0%, #14b8a6 100%)';
+function mixHex(hex: string, to: string, t: number) {
+  const n = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [a, b] = [n(hex), n(to)];
+  return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+// Warna folder -> gradasi latar panel belakang (sedikit lebih gelap di dark mode).
+function folderBg(color: string, dark: boolean) {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return DEFAULT_FOLDER_BG;
+  return dark
+    ? `linear-gradient(135deg, ${color} 0%, ${mixHex(color, '#000000', 0.55)} 100%)`
+    : `linear-gradient(135deg, ${mixHex(color, '#ffffff', 0.35)} 0%, ${color} 55%, ${mixHex(color, '#000000', 0.25)} 100%)`;
+}
 const empty: Form = { name: '', description: '', status: 'Planning', priority: 'Medium', start_date: '', end_date: '', owner_id: '', member_ids: [], folder_id: '' };
 
 function CardMenu({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
@@ -62,15 +74,15 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
   const [deleting, setDeleting] = useState(false);
 
   const [sel, setSel] = useState<string | null>(null); // folder yang sedang dibuka ('none' = Tanpa Folder)
-  const [fform, setFform] = useState<{ id?: string; name: string } | null>(null);
-  const [fdel, setFdel] = useState<PmFolder | null>(null);
+  const [fform, setFform] = useState<{ id?: string; name: string; color: string } | null>(null);
+  const [fdel, setFdel] = useState<{ id: string; name: string } | null>(null);
   const [fbusy, setFbusy] = useState(false);
   const [dark, setDark] = useState(false);
   const [fw, setFw] = useState(340);
   useEffect(() => {
     const el = document.documentElement;
     const sync = () => setDark(el.classList.contains('dark'));
-    const size = () => setFw(window.innerWidth < 420 ? 200 : 230);
+    const size = () => setFw(window.innerWidth < 420 ? 130 : 140);
     sync(); size();
     const mo = new MutationObserver(sync);
     mo.observe(el, { attributes: true, attributeFilter: ['class'] });
@@ -101,14 +113,14 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
   // Folder buatan pengguna + "Tanpa Folder" (virtual, hanya bila ada project tanpa folder).
   const folders = useMemo(() => {
     const defs = [
-      ...folderList.map((f) => ({ id: f.id, name: f.name, real: true })),
-      ...(rows.some((p) => !p.folder_id) ? [{ id: 'none', name: 'Tanpa Folder', real: false }] : []),
+      ...folderList.map((f) => ({ id: f.id, name: f.name, color: f.color, real: true })),
+      ...(rows.some((p) => !p.folder_id) ? [{ id: 'none', name: 'Tanpa Folder', color: '', real: false }] : []),
     ];
     return defs.map((f) => {
       const items = list.filter((p) => (p.folder_id || 'none') === f.id).reverse();
       const files: FolderFile[] = items.map((p) => {
         const pct = p.task_total ? Math.round((p.task_done / p.task_total) * 100) : 0;
-        return { name: p.name, meta: `${pct}% · ${p.priority}`, ...(p.priority === 'High' ? { art: artOf(p.name) } : {}) };
+        return { name: p.name, meta: `${pct}% · ${p.priority}` };
       });
       return { ...f, items, files };
     });
@@ -183,7 +195,7 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
         <h3>
           {sel !== null && view !== 'folder' ? (
             <>
-              <button type="button" className="pm-back" onClick={() => { setView('folder'); setSel(null); }} title="Kembali ke folder">
+              <button type="button" className="pm-fback" onClick={() => { setView('folder'); setSel(null); }} title="Kembali ke folder">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
                 <span>Folder</span>
               </button>
@@ -195,7 +207,7 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
         </h3>
         <div className="flex-wrap">
           <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari project..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
-          <button type="button" className="btn btn-primary" onClick={() => (view === 'folder' ? setFform({ name: '' }) : setForm({ ...empty, folder_id: sel && sel !== 'none' ? sel : '' }))}><i className={view === 'folder' ? 'fi fi-rr-folder-add' : 'fi fi-rr-plus'} /> {view === 'folder' ? 'New Archive' : 'New Project'}</button>
+          <button type="button" className="btn btn-primary" onClick={() => (view === 'folder' ? setFform({ name: '', color: COLOR_PRESETS[0] }) : setForm({ ...empty, folder_id: sel && sel !== 'none' ? sel : '' }))}><i className={'fi fi-rr-plus'} /> {view === 'folder' ? 'New Archive' : 'New Project'}</button>
         </div>
       </div>
 
@@ -252,19 +264,18 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
               label={f.name}
               meta={`${f.items.length} project`}
               tone={dark ? 'dark' : 'light'}
-              art={artOf(f.name)}
-              seed={f.name.length * 7}
+              art="none"
+              style={{ '--gf-back': folderBg(f.color, dark) } as React.CSSProperties}
               width={fw}
               files={f.files}
-              action="more"
+              action={f.real ? 'more' : 'none'}
+              builtinMenu={false}
+              hoverOpen
               labelPlacement="bottom-left"
               onOpenChange={(o) => { if (o) window.setTimeout(() => { setSel(f.id); setView('grid'); }, 420); }}
               menu={[
-                { label: 'Project baru di sini', onSelect: () => setForm({ ...empty, folder_id: f.real ? f.id : '' }) },
-                ...(f.real ? [
-                  { label: 'Ganti nama', onSelect: () => setFform({ id: f.id, name: f.name }) },
-                  { label: 'Hapus folder', danger: true, onSelect: () => setFdel({ id: f.id, name: f.name }) },
-                ] : []),
+                { label: 'Rename', onSelect: () => setFform({ id: f.id, name: f.name, color: f.color || COLOR_PRESETS[0] }) },
+                { label: 'Delete', danger: true, onSelect: () => setFdel({ id: f.id, name: f.name }) },
               ]}
               onFileSelect={(_, i) => { const p = f.items[i]; if (p) router.push(`/dashboard/project-management/${p.id}`); }}
             />
@@ -370,7 +381,7 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
 
       {fform && (
         <FormModal
-          title={fform.id ? 'Ganti Nama Folder' : 'New Archive'}
+          title={fform.id ? 'Edit Folder' : 'New Archive'}
           icon="fa-solid fa-folder-plus"
           onClose={() => setFform(null)}
           footer={
@@ -385,6 +396,19 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
           <FvField label="Nama Folder" required>
             <input autoFocus value={fform.name} onChange={(e) => setFform({ ...fform, name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') saveFolder(); }} placeholder="Nama folder" />
           </FvField>
+          <div style={{ marginTop: 14 }}>
+            <div className="fv2-field"><label>Warna Folder</label></div>
+            <div className="pm-colorpick">
+              {COLOR_PRESETS.map((c) => (
+                <button key={c} type="button" className={fform.color.toLowerCase() === c ? 'on' : ''} style={{ background: c }} onClick={() => setFform({ ...fform, color: c })} aria-label={c} />
+              ))}
+              <label className="pm-colorpick-custom" title="Warna lain">
+                <input type="color" value={fform.color || COLOR_PRESETS[0]} onChange={(e) => setFform({ ...fform, color: e.target.value })} />
+                <span>Warna lain</span>
+              </label>
+            </div>
+            <div className="pm-colorprev" style={{ background: folderBg(fform.color, false) }} />
+          </div>
         </FormModal>
       )}
       {fdel && <DeleteModal title="Konfirmasi Hapus" itemName={`Folder ${fdel.name} (project di dalamnya dipindah ke Tanpa Folder)`} busy={fbusy} onConfirm={removeFolder} onClose={() => setFdel(null)} />}

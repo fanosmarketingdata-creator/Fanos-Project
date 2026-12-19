@@ -88,6 +88,10 @@ export type GlassFolderProps = {
   onFilesChange?: (files: FolderFile[]) => void
   /** Items for the `more` menu. An Open / Close item is always first. */
   menu?: FolderMenuItem[]
+  /** Keep the built-in Open / Close item at the top of the `more` menu. Default true. */
+  builtinMenu?: boolean
+  /** Show the opened look (files fanned out) while hovering or focusing, not only when open. */
+  hoverOpen?: boolean
   /** Where the label sits on the front panel. */
   labelPlacement?: "bottom-left" | "top-left" | "top-right"
   open?: boolean
@@ -507,7 +511,7 @@ const SHEET_W = 272
 const SHEET_H = 184
 
 const BACK_PATH =
-  "M0 56A22 22 0 0 1 22 34L146 34C170 34 172 0 198 0L318 0A22 22 0 0 1 340 22L340 250A22 22 0 0 1 318 272L22 272A22 22 0 0 1 0 250Z"
+  "M2 56A22 22 0 0 1 24 34L146 34C170 34 172 0 198 0L316 0A22 22 0 0 1 338 22L338 248A22 22 0 0 1 316 270L24 270A22 22 0 0 1 2 248Z"
 const FRONT_PATH =
   "M0 22A22 22 0 0 1 22 0L118 0C144 0 146 32 172 32L318 32A22 22 0 0 1 340 54L340 " +
   (FRONT_H - 22) +
@@ -539,6 +543,8 @@ export default function GlassFolder({
   onAdd,
   onFilesChange,
   menu = [],
+  builtinMenu = true,
+  hoverOpen = false,
   labelPlacement = "bottom-left",
   open: openProp,
   defaultOpen = false,
@@ -685,7 +691,7 @@ export default function GlassFolder({
   }
 
   const menuItems: FolderMenuItem[] = [
-    { label: open ? "Close folder" : "Open folder", onSelect: () => setOpen(!open) },
+    ...(builtinMenu ? [{ label: open ? "Close folder" : "Open folder", onSelect: () => setOpen(!open) }] : []),
     ...menu,
   ]
 
@@ -715,6 +721,7 @@ export default function GlassFolder({
       className={"gf-root" + (className ? " " + className : "")}
       data-tone={tone}
       data-open={open || undefined}
+      data-hover-open={hoverOpen || undefined}
       data-entered={entered || undefined}
       data-place={labelPlacement}
       style={{ width, height: (H + HEADROOM) * k, ...style }}
@@ -923,7 +930,7 @@ const GF_CSS = `
 }
 .gf-root[data-tone="dark"] { --gf-ink: #f5f5f7; --gf-ink-soft: rgba(245, 245, 247, .58); }
 .gf-root:hover, .gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
-.gf-root[data-open] { --gf-hinge: -24deg; --gf-lift: -96px; --gf-spread: 40px; --gf-fan: 5deg; --gf-stack: 30px; }
+.gf-root[data-hover-open]:hover, .gf-root[data-hover-open]:focus-within, .gf-root[data-open] { --gf-hinge: -24deg; --gf-lift: -96px; --gf-spread: 40px; --gf-fan: 5deg; --gf-stack: 30px; }
 
 .gf-stage {
   position: absolute;
@@ -958,9 +965,9 @@ const GF_CSS = `
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #f3f3f4 0%, #e3e3e6 100%);
+  background: var(--gf-back, linear-gradient(180deg, #f3f3f4 0%, #e3e3e6 100%));
 }
-.gf-root[data-tone="dark"] .gf-back { background: linear-gradient(180deg, #2a2a2e 0%, #121214 100%); }
+.gf-root[data-tone="dark"] .gf-back { background: var(--gf-back, linear-gradient(180deg, #2a2a2e 0%, #121214 100%)); }
 .gf-art {
   position: absolute;
   left: -12px;
@@ -1034,7 +1041,8 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
 .gf-root[data-tone="dark"] .gf-sheet { background: linear-gradient(180deg, #2c2c30 0%, #1c1c1f 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 .5px rgba(255, 255, 255, .08), 0 12px 28px -8px rgba(0, 0, 0, .7); }
 .gf-sheet--art { background: #1a1a1d; }
 .gf-root[data-open] .gf-sheet:hover,
-.gf-root[data-open] .gf-sheet:focus-visible {
+.gf-root[data-open] .gf-sheet:focus-visible,
+.gf-root[data-hover-open] .gf-sheet:hover {
   transform:
     translate(calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)), calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1 - 18px))
     rotate(calc(var(--gf-slot) * var(--gf-fan) * .6));

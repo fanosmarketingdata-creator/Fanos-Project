@@ -14,7 +14,7 @@ export default async function ProjectManagementPage() {
     supabase.from('team_members').select('id, name, role_title').order('name'),
     supabase.from('profiles').select('team_member_id, photo_url').not('team_member_id', 'is', null),
     supabase.from('pm_columns').select('id, is_done'),
-    supabase.from('pm_folders').select('id, name').order('created_at'),
+    supabase.from('pm_folders').select('id, name, color').order('created_at'),
   ]));
   const doneCols = new Set((cols ?? []).filter((c) => c.is_done).map((c) => c.id as string));
   const photo = new Map((prof ?? []).map((p) => [p.team_member_id as string, p.photo_url as string | null]));
@@ -42,5 +42,5 @@ export default async function ProjectManagementPage() {
     };
   });
 
-  return <ProjectListClient rows={rows} folders={(folderRows ?? []).map((f) => ({ id: f.id as string, name: f.name as string }))} members={members} today={today} />;
+  return <ProjectListClient rows={rows} folders={(folderRows ?? []).map((f) => ({ id: f.id as string, name: f.name as string, color: (f.color as string | null) ?? '' }))} members={members} today={today} />;
 }

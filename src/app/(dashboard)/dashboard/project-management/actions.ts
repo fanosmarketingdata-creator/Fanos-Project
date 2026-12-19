@@ -86,14 +86,15 @@ export async function savePmProject(input: PmProjectInput) {
   return { success: true, id };
 }
 
-export async function savePmFolder(input: { id?: string; name: string }) {
+export async function savePmFolder(input: { id?: string; name: string; color?: string }) {
   { const denied = await guard('/dashboard/project-management', 'save', input); if (denied) return { error: denied }; }
   const name = input.name?.trim();
   if (!name) return { error: 'Nama folder wajib diisi.' };
+  const color = input.color && /^#[0-9a-f]{6}$/i.test(input.color) ? input.color.toLowerCase() : null;
   const supabase = createClient();
   const { error } = input.id
-    ? await supabase.from('pm_folders').update({ name }).eq('id', input.id)
-    : await supabase.from('pm_folders').insert({ name });
+    ? await supabase.from('pm_folders').update({ name, color }).eq('id', input.id)
+    : await supabase.from('pm_folders').insert({ name, color });
   if (error) return { error: friendlyError(error) };
   revalidatePath('/dashboard/project-management');
   return { success: true };

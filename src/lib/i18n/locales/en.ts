@@ -1375,4 +1375,10 @@ export const ID_EN: Record<string, string> = {
   "Nama folder wajib diisi.": "Folder name is required.",
   "Belum ada folder. Klik \"New Archive\" untuk membuat folder.": "No folders yet. Click \"New Archive\" to create one.",
   "Folder": "Folder",
+  "Rename": "Rename",
+  "Delete": "Delete",
+  "Background Folder": "Folder Background",
+  "Edit Folder": "Edit Folder",
+  "Warna Folder": "Folder Color",
+  "Warna lain": "Custom color",
 };
