@@ -268,14 +268,18 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
               style={{ '--gf-back': folderBg(f.color, dark) } as React.CSSProperties}
               width={fw}
               files={f.files}
-              action={f.real ? 'more' : 'none'}
+              action="more"
               builtinMenu={false}
               hoverOpen
               labelPlacement="bottom-left"
               onOpenChange={(o) => { if (o) window.setTimeout(() => { setSel(f.id); setView('grid'); }, 420); }}
-              menu={[
+              menu={f.real ? [
                 { label: 'Rename', onSelect: () => setFform({ id: f.id, name: f.name, color: f.color || COLOR_PRESETS[0] }) },
                 { label: 'Delete', danger: true, onSelect: () => setFdel({ id: f.id, name: f.name }) },
+              ] : [
+                // Folder bawaan sistem: tidak bisa diganti nama atau dihapus.
+                { label: 'Rename', disabled: true },
+                { label: 'Delete', disabled: true },
               ]}
               onFileSelect={(_, i) => { const p = f.items[i]; if (p) router.push(`/dashboard/project-management/${p.id}`); }}
             />

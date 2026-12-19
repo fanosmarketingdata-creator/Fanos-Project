@@ -230,3 +230,10 @@ html.dark .pm-colorpick > button.on { border-color: #fff; }
 html.dark .pm-colorpick-custom { border-color: rgba(255, 255, 255, .22); }
 .pm-colorpick-custom input { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .pm-colorprev { height: 10px; border-radius: 6px; margin-top: 12px; }
+
+/* Folder kecil: teks dan titik diperbesar agar tetap terbaca */
+.pm-folders .gf-label { max-width: 236px; gap: 6px; }
+.pm-folders .gf-title { font-size: 31px; font-weight: 600; line-height: 1.15; }
+.pm-folders .gf-meta { font-size: 21px; }
+.pm-folders .gf-glyph--more { width: 52px; height: 21px; }
+.pm-folders .gf-root[data-tone] .gf-key--more { width: 56px; height: 40px; right: 10px; bottom: 16px; }

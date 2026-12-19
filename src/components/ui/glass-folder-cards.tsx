@@ -65,6 +65,8 @@ export type FolderMenuItem = {
   onSelect?: () => void
   /** Drawn in red, for the one you would want to think twice about. */
   danger?: boolean
+  /** Greyed out and not selectable. */
+  disabled?: boolean
 }
 
 export type GlassFolderProps = {
@@ -887,7 +889,8 @@ export default function GlassFolder({
                   type="button"
                   role="menuitem"
                   tabIndex={menuOpen ? -1 : undefined}
-                  disabled={!menuOpen}
+                  disabled={!menuOpen || item.disabled}
+                  data-disabled={item.disabled || undefined}
                   className={"gf-menu-item" + (item.danger ? " gf-menu-item--danger" : "")}
                   onClick={() => {
                     setMenuOpen(false)
@@ -1308,6 +1311,7 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-root[data-tone="dark"] .gf-menu-item { color: #f4f4f5; }
 .gf-menu-item:hover, .gf-menu-item:focus-visible { background: rgba(24, 24, 27, .07); }
 .gf-root[data-tone="dark"] .gf-menu-item:hover, .gf-root[data-tone="dark"] .gf-menu-item:focus-visible { background: rgba(255, 255, 255, .09); }
+.gf-menu-item[data-disabled] { opacity: .38; cursor: not-allowed; }
 .gf-menu-item--danger { color: #d92d20; }
 .gf-root[data-tone="dark"] .gf-menu-item--danger { color: #ff6b5e; }
 
