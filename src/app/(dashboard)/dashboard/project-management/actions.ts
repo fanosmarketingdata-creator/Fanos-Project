@@ -25,6 +25,7 @@ export type PmProjectInput = {
   end_date?: string;
   owner_id?: string;
   member_ids: string[];
+  folder_id?: string;
 };
 
 async function actorName() {
@@ -62,6 +63,7 @@ export async function savePmProject(input: PmProjectInput) {
     start_date: input.start_date || null,
     end_date: input.end_date || null,
     owner_id: input.owner_id || null,
+    folder_id: input.folder_id || null,
     updated_at: new Date().toISOString(),
   };
   let id = input.id;
@@ -82,6 +84,29 @@ export async function savePmProject(input: PmProjectInput) {
   revalidatePath('/dashboard/project-management');
   revalidatePath(`/dashboard/project-management/${id}`);
   return { success: true, id };
+}
+
+export async function savePmFolder(input: { id?: string; name: string }) {
+  { const denied = await guard('/dashboard/project-management', 'save', input); if (denied) return { error: denied }; }
+  const name = input.name?.trim();
+  if (!name) return { error: 'Nama folder wajib diisi.' };
+  const supabase = createClient();
+  const { error } = input.id
+    ? await supabase.from('pm_folders').update({ name }).eq('id', input.id)
+    : await supabase.from('pm_folders').insert({ name });
+  if (error) return { error: friendlyError(error) };
+  revalidatePath('/dashboard/project-management');
+  return { success: true };
+}
+
+// Project di dalam folder tidak ikut terhapus; mereka pindah ke "Tanpa Folder".
+export async function deletePmFolder(id: string) {
+  { const denied = await guard('/dashboard/project-management', 'delete'); if (denied) return { error: denied }; }
+  const supabase = createClient();
+  const { error } = await supabase.from('pm_folders').delete().eq('id', id);
+  if (error) return { error: friendlyError(error) };
+  revalidatePath('/dashboard/project-management');
+  return { success: true };
 }
 
 export async function deletePmProject(id: string) {

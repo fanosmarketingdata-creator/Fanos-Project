@@ -9,20 +9,21 @@ import FvSelect from '@/components/registry/FvSelect';
 import GlassFolder, { type FolderFile, type ArtPreset } from '@/components/ui/glass-folder-cards';
 import { AvatarStack, Avatar, StatusPill, PriorityPill, Progress, fmtDate, type Member } from './pm-ui';
 import { pmHealth } from '@/lib/pm-health';
-import { savePmProject, deletePmProject, type PmStatus, type PmPriority } from './actions';
+import { savePmProject, deletePmProject, savePmFolder, deletePmFolder, type PmStatus, type PmPriority } from './actions';
 
 export type PmProjectRow = {
   id: string; name: string; description: string; status: PmStatus; priority: PmPriority;
-  start_date: string; end_date: string; owner_id: string; created_at: string;
+  start_date: string; end_date: string; owner_id: string; folder_id: string; created_at: string;
   task_total: number; task_done: number; member_ids: string[]; overdue_tasks: number;
 };
 
 const STATUSES: PmStatus[] = ['Planning', 'In Progress', 'Completed', 'On Hold'];
 const PRIORITIES: PmPriority[] = ['High', 'Medium', 'Low'];
-type Form = { id?: string; name: string; description: string; status: PmStatus; priority: PmPriority; start_date: string; end_date: string; owner_id: string; member_ids: string[] };
-const FOLDER_ART: Record<PmStatus, ArtPreset> = { Planning: 'glacier', 'In Progress': 'aurora', Completed: 'verdant', 'On Hold': 'dusk' };
-const FILE_ART: Record<PmStatus, ArtPreset> = { Planning: 'glacier', 'In Progress': 'ember', Completed: 'verdant', 'On Hold': 'dusk' };
-const empty: Form = { name: '', description: '', status: 'Planning', priority: 'Medium', start_date: '', end_date: '', owner_id: '', member_ids: [] };
+type Form = { id?: string; name: string; description: string; status: PmStatus; priority: PmPriority; start_date: string; end_date: string; owner_id: string; member_ids: string[]; folder_id: string };
+const ART_LIST: ArtPreset[] = ['aurora', 'ember', 'dusk', 'glacier', 'verdant'];
+const artOf = (s: string) => ART_LIST[Array.from(s).reduce((a, c) => a + c.charCodeAt(0), 0) % ART_LIST.length];
+export type PmFolder = { id: string; name: string };
+const empty: Form = { name: '', description: '', status: 'Planning', priority: 'Medium', start_date: '', end_date: '', owner_id: '', member_ids: [], folder_id: '' };
 
 function CardMenu({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
   const [open, setOpen] = useState(false);
@@ -46,7 +47,7 @@ function CardMenu({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => vo
   );
 }
 
-export default function ProjectListClient({ rows, members, today }: { rows: PmProjectRow[]; members: Member[]; today: string }) {
+export default function ProjectListClient({ rows, folders: folderList, members, today }: { rows: PmProjectRow[]; folders: PmFolder[]; members: Member[]; today: string }) {
   const router = useRouter();
   const toast = useToast();
   const [q, setQ] = useState('');
@@ -60,13 +61,16 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
   const [del, setDel] = useState<PmProjectRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const [inFolder, setInFolder] = useState(false);
+  const [sel, setSel] = useState<string | null>(null); // folder yang sedang dibuka ('none' = Tanpa Folder)
+  const [fform, setFform] = useState<{ id?: string; name: string } | null>(null);
+  const [fdel, setFdel] = useState<PmFolder | null>(null);
+  const [fbusy, setFbusy] = useState(false);
   const [dark, setDark] = useState(false);
   const [fw, setFw] = useState(340);
   useEffect(() => {
     const el = document.documentElement;
     const sync = () => setDark(el.classList.contains('dark'));
-    const size = () => setFw(window.innerWidth < 420 ? 280 : 340);
+    const size = () => setFw(window.innerWidth < 420 ? 200 : 230);
     sync(); size();
     const mo = new MutationObserver(sync);
     mo.observe(el, { attributes: true, attributeFilter: ['class'] });
@@ -86,26 +90,57 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    let r = rows.filter((p) => (!s || p.name.toLowerCase().includes(s) || p.description.toLowerCase().includes(s)) && (!fStatus || p.status === fStatus) && (!fPrio || p.priority === fPrio) && (!fHealth || healthOf(p) === fHealth));
+    let r = rows.filter((p) => (!s || p.name.toLowerCase().includes(s) || p.description.toLowerCase().includes(s)) && (!fStatus || p.status === fStatus) && (!fPrio || p.priority === fPrio) && (!fHealth || healthOf(p) === fHealth) && (sel === null || (p.folder_id || 'none') === sel));
     if (sort === 'name') r = [...r].sort((a, b) => a.name.localeCompare(b.name));
     else if (sort === 'due') r = [...r].sort((a, b) => (a.end_date || '9999').localeCompare(b.end_date || '9999'));
     else if (sort === 'progress') r = [...r].sort((a, b) => (b.task_total ? b.task_done / b.task_total : 0) - (a.task_total ? a.task_done / a.task_total : 0));
     return r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, q, fStatus, fPrio, sort, fHealth, today]);
+  }, [rows, q, fStatus, fPrio, sort, fHealth, sel, today]);
 
-  // Satu folder per status; isinya project (yang terdepan = paling atas di daftar).
-  const folders = useMemo(() => STATUSES.filter((st) => !fStatus || st === fStatus).map((st) => {
-    const items = list.filter((p) => p.status === st);
-    const files: FolderFile[] = [...items].reverse().map((p) => {
-      const pct = p.task_total ? Math.round((p.task_done / p.task_total) * 100) : 0;
-      return { name: p.name, meta: `${pct}% · ${p.priority}`, ...(p.priority === 'High' ? { art: FILE_ART[st] } : {}), href: undefined };
+  // Folder buatan pengguna + "Tanpa Folder" (virtual, hanya bila ada project tanpa folder).
+  const folders = useMemo(() => {
+    const defs = [
+      ...folderList.map((f) => ({ id: f.id, name: f.name, real: true })),
+      ...(rows.some((p) => !p.folder_id) ? [{ id: 'none', name: 'Tanpa Folder', real: false }] : []),
+    ];
+    return defs.map((f) => {
+      const items = list.filter((p) => (p.folder_id || 'none') === f.id).reverse();
+      const files: FolderFile[] = items.map((p) => {
+        const pct = p.task_total ? Math.round((p.task_done / p.task_total) * 100) : 0;
+        return { name: p.name, meta: `${pct}% · ${p.priority}`, ...(p.priority === 'High' ? { art: artOf(p.name) } : {}) };
+      });
+      return { ...f, items, files };
     });
-    return { st, items: [...items].reverse(), files };
-  }), [list, fStatus]);
+  }, [list, rows, folderList]);
+
+  async function saveFolder() {
+    if (!fform) return;
+    setFbusy(true);
+    try {
+      const r = await savePmFolder(fform);
+      if (r.error) return toast(r.error, 'error');
+      toast(fform.id ? 'Folder berhasil diperbarui' : 'Folder berhasil dibuat', 'success');
+      setFform(null);
+      router.refresh();
+    } catch (e) {
+      toast('Data gagal disimpan: ' + (e instanceof Error ? e.message : 'terjadi kendala pada server'), 'error');
+    } finally { setFbusy(false); }
+  }
+  async function removeFolder() {
+    if (!fdel) return;
+    setFbusy(true);
+    try {
+      const r = await deletePmFolder(fdel.id);
+      if (r.error) return toast(r.error, 'error');
+      toast('Folder berhasil dihapus', 'success');
+      setFdel(null);
+      router.refresh();
+    } finally { setFbusy(false); }
+  }
 
   function openEdit(p: PmProjectRow) {
-    setForm({ id: p.id, name: p.name, description: p.description, status: p.status, priority: p.priority, start_date: p.start_date, end_date: p.end_date, owner_id: p.owner_id, member_ids: p.member_ids });
+    setForm({ id: p.id, name: p.name, description: p.description, status: p.status, priority: p.priority, start_date: p.start_date, end_date: p.end_date, owner_id: p.owner_id, member_ids: p.member_ids, folder_id: p.folder_id });
   }
 
   async function save() {
@@ -146,10 +181,13 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
     <div>
       <div className="card-header">
         <h3>
-          {inFolder && view !== 'folder' ? (
+          {sel !== null && view !== 'folder' ? (
             <>
-              <button type="button" className="pm-back" onClick={() => { setView('folder'); setFStatus(''); setInFolder(false); }} title="Kembali ke folder"><i className="fi fi-rr-angle-left" /></button>
-              <i className="fi fi-rr-folder-open" style={{ fontSize: 16, color: '#2563eb' }} /> {fStatus || 'Project'}
+              <button type="button" className="pm-back" onClick={() => { setView('folder'); setSel(null); }} title="Kembali ke folder">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                <span>Folder</span>
+              </button>
+              <i className="fi fi-rr-folder-open" style={{ fontSize: 16, color: '#2563eb' }} /> {sel === 'none' ? 'Tanpa Folder' : folderList.find((f) => f.id === sel)?.name ?? 'Project'}
             </>
           ) : (
             <><i className="fi fi-rr-chart-tree" style={{ fontSize: 16, color: '#2563eb' }} /> Project Management</>
@@ -157,10 +195,12 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
         </h3>
         <div className="flex-wrap">
           <div className="search-box"><span className="search-icon"><i className="fa-solid fa-search" /></span><input type="text" placeholder="Cari project..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
-          <button type="button" className="btn btn-primary" onClick={() => setForm({ ...empty, status: (inFolder && fStatus ? fStatus : 'Planning') as PmStatus })}><i className="fi fi-rr-plus" /> New Project</button>
+          <button type="button" className="btn btn-primary" onClick={() => (view === 'folder' ? setFform({ name: '' }) : setForm({ ...empty, folder_id: sel && sel !== 'none' ? sel : '' }))}><i className={view === 'folder' ? 'fi fi-rr-folder-add' : 'fi fi-rr-plus'} /> {view === 'folder' ? 'New Archive' : 'New Project'}</button>
         </div>
       </div>
 
+      {view !== 'folder' && (
+        <>
       <div className="pm-tiles">
         {([
           ['', 'Total Project', counts.all, 'var(--c-text-strong)'],
@@ -182,10 +222,10 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
             <option value="due">Deadline Terdekat</option>
             <option value="progress">Progres Tertinggi</option>
           </Select>
-          {!inFolder && <Select value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
+          <Select value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
             <option value="">Semua Status</option>
             {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </Select>}
+          </Select>
           <Select value={fPrio} onChange={(e) => setFPrio(e.target.value)}>
             <option value="">Semua Prioritas</option>
             {PRIORITIES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -193,32 +233,40 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
         </div>
         <div className="right">
           <div className="pm-viewtoggle">
-            <button type="button" className={view === 'folder' ? 'on' : ''} onClick={() => { setView('folder'); setFStatus(''); setInFolder(false); }} title="Folder"><i className="fi fi-rr-folder" /></button>
             <button type="button" className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} title="Grid"><i className="fi fi-rr-apps" /></button>
             <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} title="List"><i className="fi fi-rr-list" /></button>
           </div>
         </div>
       </div>
+        </>
+      )}
 
-      {list.length === 0 ? (
+      {view !== 'folder' && list.length === 0 ? (
         <div className="pm-empty-page">{rows.length === 0 ? 'Belum ada project. Klik "New Project" untuk memulai.' : 'Tidak ada project yang cocok dengan filter.'}</div>
       ) : view === 'folder' ? (
         <div className="pm-folders">
-          {folders.map(({ st, items, files }) => (
+          {folders.length === 0 && <div className="pm-empty-page" style={{ gridColumn: '1 / -1' }}>Belum ada folder. Klik "New Archive" untuk membuat folder.</div>}
+          {folders.map((f) => (
             <GlassFolder
-              key={`${st}:${dark}:${items.map((p) => p.id).join(',')}`}
-              label={st}
-              meta={`${items.length} project`}
+              key={`${f.id}:${f.name}:${dark}:${f.items.map((p) => p.id).join(',')}`}
+              label={f.name}
+              meta={`${f.items.length} project`}
               tone={dark ? 'dark' : 'light'}
-              art={FOLDER_ART[st]}
-              seed={st.length * 7}
+              art={artOf(f.name)}
+              seed={f.name.length * 7}
               width={fw}
-              files={files}
+              files={f.files}
               action="more"
               labelPlacement="bottom-left"
-              onOpenChange={(o) => { if (o) window.setTimeout(() => { setFStatus(st); setView('grid'); setInFolder(true); }, 420); }}
-              menu={[{ label: 'Project baru di sini', onSelect: () => setForm({ ...empty, status: st }) }]}
-              onFileSelect={(_, i) => { const p = items[i]; if (p) router.push(`/dashboard/project-management/${p.id}`); }}
+              onOpenChange={(o) => { if (o) window.setTimeout(() => { setSel(f.id); setView('grid'); }, 420); }}
+              menu={[
+                { label: 'Project baru di sini', onSelect: () => setForm({ ...empty, folder_id: f.real ? f.id : '' }) },
+                ...(f.real ? [
+                  { label: 'Ganti nama', onSelect: () => setFform({ id: f.id, name: f.name }) },
+                  { label: 'Hapus folder', danger: true, onSelect: () => setFdel({ id: f.id, name: f.name }) },
+                ] : []),
+              ]}
+              onFileSelect={(_, i) => { const p = f.items[i]; if (p) router.push(`/dashboard/project-management/${p.id}`); }}
             />
           ))}
         </div>
@@ -276,6 +324,13 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
                 <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Ringkasan tujuan dan ruang lingkup project" />
               </FvField>
             </div>
+            {form.id && (
+            <div className="fv2-grid cols-1" style={{ marginTop: 14 }}>
+              <FvField label="Folder">
+                <FvSelect value={form.folder_id} onChange={(v) => setForm({ ...form, folder_id: v })} options={[{ value: '', label: 'Tanpa Folder' }, ...folderList.map((f) => ({ value: f.id, label: f.name }))]} />
+              </FvField>
+            </div>
+            )}
             <div className="fv2-grid" style={{ marginTop: 14 }}>
               <FvField label="Status">
                 <FvSelect value={form.status} onChange={(v) => setForm({ ...form, status: v as PmStatus })} options={STATUSES.map((s) => ({ value: s, label: s }))} />
@@ -312,6 +367,27 @@ export default function ProjectListClient({ rows, members, today }: { rows: PmPr
           </div>
         </FormModal>
       )}
+
+      {fform && (
+        <FormModal
+          title={fform.id ? 'Ganti Nama Folder' : 'New Archive'}
+          icon="fa-solid fa-folder-plus"
+          onClose={() => setFform(null)}
+          footer={
+            <>
+              <button type="button" className="btn btn-primary" onClick={saveFolder} disabled={fbusy}>
+                <i className="fa-solid fa-floppy-disk" /> {fbusy ? 'Menyimpan...' : 'Simpan'}
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => setFform(null)}>Batal</button>
+            </>
+          }
+        >
+          <FvField label="Nama Folder" required>
+            <input autoFocus value={fform.name} onChange={(e) => setFform({ ...fform, name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') saveFolder(); }} placeholder="Nama folder" />
+          </FvField>
+        </FormModal>
+      )}
+      {fdel && <DeleteModal title="Konfirmasi Hapus" itemName={`Folder ${fdel.name} (project di dalamnya dipindah ke Tanpa Folder)`} busy={fbusy} onConfirm={removeFolder} onClose={() => setFdel(null)} />}
 
       {del && <DeleteModal title="Konfirmasi Hapus" itemName={del.name} busy={deleting} onConfirm={remove} onClose={() => setDel(null)} />}
     </div>

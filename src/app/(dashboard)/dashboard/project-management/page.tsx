@@ -7,13 +7,14 @@ import { orThrowAll } from '@/lib/query';
 export default async function ProjectManagementPage() {
   const supabase = createClient();
   const today = todayWIB();
-  const [{ data: projects }, { data: tasks }, { data: pmm }, { data: tm }, { data: prof }, { data: cols }] = orThrowAll(await Promise.all([
-    supabase.from('pm_projects').select('id, name, description, status, priority, start_date, end_date, owner_id, created_at').order('created_at', { ascending: false }),
+  const [{ data: projects }, { data: tasks }, { data: pmm }, { data: tm }, { data: prof }, { data: cols }, { data: folderRows }] = orThrowAll(await Promise.all([
+    supabase.from('pm_projects').select('id, name, description, status, priority, start_date, end_date, owner_id, folder_id, created_at').order('created_at', { ascending: false }),
     supabase.from('pm_tasks').select('project_id, status, column_id, due_date'),
     supabase.from('pm_project_members').select('project_id, team_member_id'),
     supabase.from('team_members').select('id, name, role_title').order('name'),
     supabase.from('profiles').select('team_member_id, photo_url').not('team_member_id', 'is', null),
     supabase.from('pm_columns').select('id, is_done'),
+    supabase.from('pm_folders').select('id, name').order('created_at'),
   ]));
   const doneCols = new Set((cols ?? []).filter((c) => c.is_done).map((c) => c.id as string));
   const photo = new Map((prof ?? []).map((p) => [p.team_member_id as string, p.photo_url as string | null]));
@@ -32,6 +33,7 @@ export default async function ProjectManagementPage() {
       start_date: (p.start_date as string | null) ?? '',
       end_date: (p.end_date as string | null) ?? '',
       owner_id: (p.owner_id as string | null) ?? '',
+      folder_id: (p.folder_id as string | null) ?? '',
       created_at: p.created_at as string,
       overdue_tasks: t.filter((x) => !isDone(x) && x.due_date && (x.due_date as string) < today).length,
       task_total: t.length,
@@ -40,5 +42,5 @@ export default async function ProjectManagementPage() {
     };
   });
 
-  return <ProjectListClient rows={rows} members={members} today={today} />;
+  return <ProjectListClient rows={rows} folders={(folderRows ?? []).map((f) => ({ id: f.id as string, name: f.name as string }))} members={members} today={today} />;
 }
