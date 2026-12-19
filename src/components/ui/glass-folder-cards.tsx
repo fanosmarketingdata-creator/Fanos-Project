@@ -646,8 +646,10 @@ export default function GlassFolder({
 
   // ---- closed files are out of the tab order ------------------------------
   React.useEffect(() => {
-    filesRef.current?.toggleAttribute("inert", !open)
-  }, [open])
+    // `inert` can swap the pointer for an arrow over the sheets, so in hover-open mode the
+    // closed sheets are simply click-through (and out of the tab order) instead.
+    filesRef.current?.toggleAttribute("inert", !open && !hoverOpen)
+  }, [open, hoverOpen])
 
   // ---- Escape and a press outside close whatever is open ------------------
   React.useEffect(() => {
@@ -838,6 +840,7 @@ export default function GlassFolder({
                 </>
               )
               const common = {
+                tabIndex: open ? undefined : -1,
                 className: "gf-sheet" + (picture ? " gf-sheet--art" : "") + (id === dropped ? " gf-sheet--drop" : ""),
                 style: {
                   "--gf-slot": slot,
@@ -1070,6 +1073,9 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .1), 0 22px 40px -12px rgba(10, 12, 20, .42);
   transition-delay: 0s;
 }
+.gf-root:not([data-open]) .gf-sheet { pointer-events: none; }
+.gf-root, .gf-root * { cursor: pointer; }
+.gf-menu-item[data-disabled] { cursor: not-allowed; }
 .gf-sheet:focus-visible { outline: 2px solid #4c8dff; outline-offset: 2px; }
 .gf-sheet-art {
   position: absolute;
