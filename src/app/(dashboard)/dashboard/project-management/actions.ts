@@ -100,11 +100,23 @@ export async function savePmFolder(input: { id?: string; name: string; color?: s
   return { success: true };
 }
 
-// Project di dalam folder tidak ikut terhapus; mereka pindah ke "Tanpa Folder".
+// Menghapus folder juga menghapus PERMANEN semua project di dalamnya.
 export async function deletePmFolder(id: string) {
   { const denied = await guard('/dashboard/project-management', 'delete'); if (denied) return { error: denied }; }
   const supabase = createClient();
+  const { error: pe } = await supabase.from('pm_projects').delete().eq('folder_id', id);
+  if (pe) return { error: friendlyError(pe) };
   const { error } = await supabase.from('pm_folders').delete().eq('id', id);
+  if (error) return { error: friendlyError(error) };
+  revalidatePath('/dashboard/project-management');
+  return { success: true };
+}
+
+// Hapus semua project yang belum punya folder (folder bawaan "Tanpa Folder").
+export async function deletePmUnfiled() {
+  { const denied = await guard('/dashboard/project-management', 'delete'); if (denied) return { error: denied }; }
+  const supabase = createClient();
+  const { error } = await supabase.from('pm_projects').delete().is('folder_id', null);
   if (error) return { error: friendlyError(error) };
   revalidatePath('/dashboard/project-management');
   return { success: true };

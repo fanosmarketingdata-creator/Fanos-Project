@@ -9,7 +9,7 @@ import FvSelect from '@/components/registry/FvSelect';
 import GlassFolder, { type FolderFile } from '@/components/ui/glass-folder-cards';
 import { AvatarStack, Avatar, StatusPill, PriorityPill, Progress, fmtDate, type Member } from './pm-ui';
 import { pmHealth } from '@/lib/pm-health';
-import { savePmProject, deletePmProject, savePmFolder, deletePmFolder, type PmStatus, type PmPriority } from './actions';
+import { savePmProject, deletePmProject, savePmFolder, deletePmFolder, deletePmUnfiled, type PmStatus, type PmPriority } from './actions';
 
 export type PmProjectRow = {
   id: string; name: string; description: string; status: PmStatus; priority: PmPriority;
@@ -75,7 +75,7 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
 
   const [sel, setSel] = useState<string | null>(null); // folder yang sedang dibuka ('none' = Tanpa Folder)
   const [fform, setFform] = useState<{ id?: string; name: string; color: string } | null>(null);
-  const [fdel, setFdel] = useState<{ id: string; name: string } | null>(null);
+  const [fdel, setFdel] = useState<{ id: string; name: string; count?: number } | null>(null);
   const [fbusy, setFbusy] = useState(false);
   const [dark, setDark] = useState(false);
   const [fw, setFw] = useState(340);
@@ -143,7 +143,7 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
     if (!fdel) return;
     setFbusy(true);
     try {
-      const r = await deletePmFolder(fdel.id);
+      const r = fdel.id === 'none' ? await deletePmUnfiled() : await deletePmFolder(fdel.id);
       if (r.error) return toast(r.error, 'error');
       toast('Folder berhasil dihapus', 'success');
       setFdel(null);
@@ -275,11 +275,11 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
               onOpenChange={(o) => { if (o) window.setTimeout(() => { setSel(f.id); setView('grid'); }, 420); }}
               menu={f.real ? [
                 { label: 'Rename', onSelect: () => setFform({ id: f.id, name: f.name, color: f.color || COLOR_PRESETS[0] }) },
-                { label: 'Delete', danger: true, onSelect: () => setFdel({ id: f.id, name: f.name }) },
+                { label: 'Delete', danger: true, onSelect: () => setFdel({ id: f.id, name: f.name, count: f.items.length }) },
               ] : [
-                // Folder bawaan sistem: tidak bisa diganti nama atau dihapus.
+                // Folder bawaan: tidak bisa diganti nama; Delete menghapus semua project di dalamnya.
                 { label: 'Rename', disabled: true },
-                { label: 'Delete', disabled: true },
+                { label: 'Delete', danger: true, onSelect: () => setFdel({ id: 'none', name: f.name, count: rows.filter((p) => !p.folder_id).length }) },
               ]}
               onFileSelect={(_, i) => { const p = f.items[i]; if (p) router.push(`/dashboard/project-management/${p.id}`); }}
             />
@@ -415,7 +415,7 @@ export default function ProjectListClient({ rows, folders: folderList, members, 
           </div>
         </FormModal>
       )}
-      {fdel && <DeleteModal title="Konfirmasi Hapus" itemName={`Folder ${fdel.name} (project di dalamnya dipindah ke Tanpa Folder)`} busy={fbusy} onConfirm={removeFolder} onClose={() => setFdel(null)} />}
+      {fdel && <DeleteModal title="Konfirmasi Hapus" itemName={`Folder ${fdel.name} beserta ${fdel.count ?? 0} project di dalamnya (ikut terhapus permanen)`} busy={fbusy} onConfirm={removeFolder} onClose={() => setFdel(null)} />}
 
       {del && <DeleteModal title="Konfirmasi Hapus" itemName={del.name} busy={deleting} onConfirm={remove} onClose={() => setDel(null)} />}
     </div>

@@ -29,6 +29,8 @@ const VERB: Record<string, string> = { dihapus: 'deleted', diperbarui: 'updated'
 
 type Rule = [RegExp, (m: RegExpMatchArray) => string];
 const RULES: Rule[] = [
+  [/^Folder ([\s\S]+) beserta (\d+) project di dalamnya \(ikut terhapus permanen\)$/, (m) => `Folder ${m[1]} and its ${m[2]} project${m[2] === '1' ? '' : 's'} (permanently deleted along with it)`],
+  [/^(\d+) project$/, (m) => `${m[1]} project${m[1] === '1' ? '' : 's'}`],
   [/^Format isian tidak valid\. Periksa kembali isian Anda\. \(([\s\S]*)\)$/, (m) => `Invalid input format. Please check your input. (${m[1]})`],
   [/^Angka terlalu besar atau di luar batas yang diizinkan\. \(([\s\S]*)\)$/, (m) => `Number is too large or out of the allowed range. (${m[1]})`],
   [/^Sudah dipakai (.+) · (.+)$/, (m) => `Already used by ${m[1]} · ${m[2]}`],

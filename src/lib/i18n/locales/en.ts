@@ -1381,4 +1381,5 @@ export const ID_EN: Record<string, string> = {
   "Edit Folder": "Edit Folder",
   "Warna Folder": "Folder Color",
   "Warna lain": "Custom color",
+  "Kembali ke folder": "Back to folders",
 };

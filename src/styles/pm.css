@@ -232,8 +232,16 @@ html.dark .pm-colorpick-custom { border-color: rgba(255, 255, 255, .22); }
 .pm-colorprev { height: 10px; border-radius: 6px; margin-top: 12px; }
 
 /* Folder kecil: teks dan titik diperbesar agar tetap terbaca */
-.pm-folders .gf-label { max-width: 236px; gap: 6px; }
+.pm-folders .gf-label { max-width: 236px; gap: 0; }
 .pm-folders .gf-title { font-size: 31px; font-weight: 600; line-height: 1.15; }
-.pm-folders .gf-meta { font-size: 21px; }
-.pm-folders .gf-glyph--more { width: 52px; height: 21px; }
+.pm-folders .gf-meta { font-size: 21px; line-height: 1.1; }
+.pm-folders .gf-glyph--more { width: 36px; height: 14px; }
 .pm-folders .gf-root[data-tone] .gf-key--more { width: 56px; height: 40px; right: 10px; bottom: 16px; }
+
+/* Menu popup folder: teks lebih besar dan lebih dekat ke titik tiga */
+.pm-folders .gf-menu { right: 8px; bottom: 56px; min-width: 190px; padding: 8px; border-radius: 26px; }
+.pm-folders .gf-menu-item { padding: 14px 22px; border-radius: 18px; font-size: 32px; font-weight: 500; }
+
+/* Teks "N project" jangan blur saat diam: matikan animasi bergelombang berbasis filter */
+.pm-folders .gf-meta { animation: none !important; filter: none !important; text-rendering: geometricPrecision; }
+.pm-folders .gf-root[data-tone="light"] { --gf-ink-soft: rgba(20, 20, 22, .72); }
